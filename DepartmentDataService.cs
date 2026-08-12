@@ -4,17 +4,23 @@ using System.Data.SqlClient;
 
 namespace Learning_System
 {
-    // Shared data-access for every department's dash.aspx (DepartmentAdmin) and the
-    // single shared Staff/default_staff.aspx page. Both roles manage department-scoped
-    // Staff/Student rosters — this keeps that SQL in one place instead of duplicated
-    // across 6 department folders.
     public static class DepartmentDataService
     {
+        // departmentId here is actually ProgramId (e.g. 1 for BIT).
+
         public static int GetStaffCount(string connStr, int departmentId) =>
-            ScalarInt(connStr, "SELECT COUNT(*) FROM TeacherProfile WHERE DepartmentId = @DeptId", departmentId);
+            ScalarInt(connStr, @"
+                SELECT COUNT(*)
+                FROM Teachers T
+                JOIN TeacherProfileExt TPE ON T.TeacherId = TPE.TeacherID
+                WHERE TPE.ProgramId = @DeptId", departmentId);
 
         public static int GetStudentCount(string connStr, int departmentId) =>
-            ScalarInt(connStr, "SELECT COUNT(*) FROM StudentProfile WHERE DepartmentId = @DeptId", departmentId);
+            ScalarInt(connStr, @"
+                SELECT COUNT(*)
+                FROM Students S
+                JOIN Programs P ON S.Department = P.ProgramCode
+                WHERE P.ProgramID = @DeptId", departmentId);
 
         private static int ScalarInt(string connStr, string sql, int departmentId)
         {
@@ -28,21 +34,24 @@ namespace Learning_System
             }
         }
 
-        // IsActive comes from UserProfile — the same column login.aspx.cs already
-        // checks — so Suspend/Reinstate here takes effect on next login immediately.
         public static DataTable GetStaffList(string connStr, int departmentId) => Fill(connStr, @"
-            SELECT T.ProfileId, U.FullName, U.UserName, U.IsActive
-            FROM TeacherProfile T
-            JOIN UserProfile U ON U.ProfileId = T.ProfileId
-            WHERE T.DepartmentId = @DeptId
-            ORDER BY U.FullName", departmentId);
+            SELECT T.UserId AS ProfileId, U.Username AS UserName, U.IsActive
+            FROM Teachers T
+            JOIN TeacherProfileExt TPE ON T.TeacherId = TPE.TeacherID
+            JOIN Users U ON U.UserId = T.UserId
+            WHERE TPE.ProgramId = @DeptId
+            ORDER BY U.Username", departmentId);
 
         public static DataTable GetStudentList(string connStr, int departmentId) => Fill(connStr, @"
-            SELECT S.ProfileId, U.FullName, U.UserName, U.IsActive
-            FROM StudentProfile S
-            JOIN UserProfile U ON U.ProfileId = S.ProfileId
-            WHERE S.DepartmentId = @DeptId
-            ORDER BY U.FullName", departmentId);
+            SELECT S.UserId AS ProfileId,
+                   S.FirstName + ' ' + S.LastName AS FullName,
+                   U.Username AS UserName,
+                   U.IsActive
+            FROM Students S
+            JOIN Programs P ON S.Department = P.ProgramCode
+            JOIN Users U ON U.UserId = S.UserId
+            WHERE P.ProgramID = @DeptId
+            ORDER BY S.FirstName", departmentId);
 
         private static DataTable Fill(string connStr, string sql, int departmentId)
         {
@@ -61,7 +70,7 @@ namespace Learning_System
         {
             using (SqlConnection con = new SqlConnection(connStr))
             using (SqlCommand cmd = new SqlCommand(
-                "UPDATE UserProfile SET IsActive = @Active WHERE ProfileId = @ProfileId", con))
+                "UPDATE Users SET IsActive = @Active WHERE UserId = @ProfileId", con))
             {
                 cmd.Parameters.AddWithValue("@Active", active);
                 cmd.Parameters.AddWithValue("@ProfileId", profileId);
@@ -70,9 +79,7 @@ namespace Learning_System
             }
         }
 
-        // roleTable is always a hardcoded literal passed by the code-behind
-        // ("TeacherProfile" / "StudentProfile"), never user input.
-        // Removes both the role-specific row and the UserProfile row so nothing orphans.
+        // roleTable is always a hardcoded literal from the code-behind ("Teachers" / "Students").
         public static void Delete(string connStr, string roleTable, int profileId)
         {
             using (SqlConnection con = new SqlConnection(connStr))
@@ -82,13 +89,13 @@ namespace Learning_System
                 try
                 {
                     using (SqlCommand cmd = new SqlCommand(
-                        "DELETE FROM " + roleTable + " WHERE ProfileId = @ProfileId", con, tx))
+                        "DELETE FROM " + roleTable + " WHERE UserId = @ProfileId", con, tx))
                     {
                         cmd.Parameters.AddWithValue("@ProfileId", profileId);
                         cmd.ExecuteNonQuery();
                     }
                     using (SqlCommand cmd2 = new SqlCommand(
-                        "DELETE FROM UserProfile WHERE ProfileId = @ProfileId", con, tx))
+                        "DELETE FROM Users WHERE UserId = @ProfileId", con, tx))
                     {
                         cmd2.Parameters.AddWithValue("@ProfileId", profileId);
                         cmd2.ExecuteNonQuery();

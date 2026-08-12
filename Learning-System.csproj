@@ -67,6 +67,11 @@
     <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
     </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="QRCoder, Version=1.8.0.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
+      <HintPath>packages\QRCoder.1.8.0\lib\net40\QRCoder.dll</HintPath>
+    </Reference>
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
@@ -114,6 +119,7 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web.Services" />
     <Reference Include="System.EnterpriseServices" />
+    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="AccessDenied.aspx" />
@@ -169,8 +175,10 @@
     <Content Include="MainAdmin\SuperAdminManageControl.ascx" />
     <Content Include="NoticeManageControl.ascx" />
     <Content Include="Pending.aspx" />
+    <Content Include="RegisterStudents.aspx" />
     <Content Include="Rejected.aspx" />
     <Content Include="slide\computer.png" />
+    <Content Include="slide\defaultprofileimg.png" />
     <Content Include="slide\logo2.0.png" />
     <Content Include="slide\mbacard1.png" />
     <Content Include="slide\notice.jpg" />
@@ -800,6 +808,13 @@
     </Compile>
     <Compile Include="Pending.aspx.designer.cs">
       <DependentUpon>Pending.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="RegisterStudents.aspx.cs">
+      <DependentUpon>RegisterStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="RegisterStudents.aspx.designer.cs">
+      <DependentUpon>RegisterStudents.aspx</DependentUpon>
     </Compile>
     <Compile Include="Rejected.aspx.cs">
       <DependentUpon>Rejected.aspx</DependentUpon>

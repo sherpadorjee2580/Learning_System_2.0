@@ -20,164 +20,160 @@ namespace Learning_System
 
             using (SqlConnection conn = new SqlConnection(connString))
             {
-                // CHANGED — IsActive is no longer part of the WHERE clause. A deactivated
-                // account still matches on username/password so we can tell them apart
-                // from a genuinely wrong login and route them to Suspended.aspx instead
-                // of the generic "Incorrect username or password" message.
-                string query = @"SELECT U.ProfileId, U.UserName, U.Role, U.ApprovalStatus, U.IsActive,
-                                         A.AccessLevel, A.DepartmentId AS AdminDeptId,
-                                         T.DepartmentId AS TeacherDeptId,
-                                         S.DepartmentId AS StudentDeptId,
-                                         S.Semester AS StudentSemester,
-                                         DA.DepartmentCode AS AdminDeptCode,
-                                         DT.DepartmentCode AS TeacherDeptCode,
-                                         DS.DepartmentCode AS StudentDeptCode
-                                  FROM UserProfile U
-                                  LEFT JOIN AdminProfile   A  ON U.ProfileId = A.ProfileId
-                                  LEFT JOIN TeacherProfile T  ON U.ProfileId = T.ProfileId
-                                  LEFT JOIN StudentProfile S  ON U.ProfileId = S.ProfileId
-                                  LEFT JOIN Department      DA ON A.DepartmentId = DA.DepartmentId
-                                  LEFT JOIN Department      DT ON T.DepartmentId = DT.DepartmentId
-                                  LEFT JOIN Department      DS ON S.DepartmentId = DS.DepartmentId
-                                  WHERE U.UserName = @Username
-                                    AND U.Password = @Password";
+                conn.Open();
 
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@Username", username);
-                cmd.Parameters.AddWithValue("@Password", password);
+                // 1. Check Users table for username/password and get Role
+                int userId;
+                string role;
+                bool isActive;
 
-                try
+                string userQuery = @"SELECT UserId, Role, IsActive
+                                      FROM Users
+                                      WHERE Username = @Username AND Password = @Password";
+
+                using (SqlCommand cmd = new SqlCommand(userQuery, conn))
                 {
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    cmd.Parameters.AddWithValue("@Username", username);
+                    cmd.Parameters.AddWithValue("@Password", password);
 
-                    if (reader.HasRows)
+                    using (SqlDataReader reader = cmd.ExecuteReader())
                     {
+                        if (!reader.HasRows)
+                        {
+                            Label1.Text = "Incorrect username or password";
+                            return;
+                        }
+
                         reader.Read();
+                        userId = Convert.ToInt32(reader["UserId"]);
+                        role = reader["Role"].ToString();
+                        isActive = reader["IsActive"] != DBNull.Value && Convert.ToBoolean(reader["IsActive"]);
+                    }
+                }
 
-                        // NEW — check IsActive before doing anything else. A suspended
-                        // account never gets a session and never sees role-specific logic.
-                        bool isActive = reader["IsActive"] != DBNull.Value && Convert.ToBoolean(reader["IsActive"]);
-                        if (!isActive)
+                if (!isActive)
+                {
+                    Label1.Text = "Your account is not active.";
+                    return;
+                }
+
+                Session["ProfileId"] = userId;
+                Session["Username"] = username;
+                Session["Role"] = role;
+
+                // 2. If Admin, check Admins table for AccessLevel and ProgramId
+                if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    string accessLevel = null;
+                    int? programId = null;
+
+                    string adminQuery = @"SELECT AccessLevel, ProgramId
+                                           FROM Admins
+                                           WHERE UserId = @UserId";
+
+                    using (SqlCommand cmd = new SqlCommand(adminQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@UserId", userId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            int inactiveProfileId = Convert.ToInt32(reader["ProfileId"]);
-                            reader.Close();
-                            Response.Redirect("~/Pending.aspx?id=" + inactiveProfileId);
+                            if (reader.Read())
+                            {
+                                accessLevel = reader["AccessLevel"] == DBNull.Value ? null : reader["AccessLevel"].ToString();
+                                programId = reader["ProgramId"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["ProgramId"]);
+                            }
+                        }
+                    }
+
+                    Session["AccessLevel"] = accessLevel;
+                    Session["DepartmentId"] = programId;
+
+                    if (accessLevel == "MainAdmin")
+                    {
+                        Response.Redirect("~/MainAdmin/Dash.aspx");
+                        return;
+                    }
+                    else if (accessLevel == "SuperAdmin")
+                    {
+                        Response.Redirect("~/SuperAdmin/Dash.aspx");
+                        return;
+                    }
+                    else if (accessLevel == "DepartmentAdmin")
+                    {
+                        if (!programId.HasValue)
+                        {
+                            Label1.Text = "Your admin account has no department assigned. Contact MainAdmin.";
                             return;
                         }
 
-                        string role = reader["Role"].ToString();
-                        string accessLevel = reader["AccessLevel"] == DBNull.Value ? null : reader["AccessLevel"].ToString();
+                        string programCode = GetProgramCode(conn, programId.Value);
+                        Session["DepartmentCode"] = programCode;
 
-                        int? departmentId = null;
-                        string departmentCode = null;
-                        int? semester = null; // NEW
-
-                        if (role == "Teacher" && reader["TeacherDeptId"] != DBNull.Value)
+                        if (programCode == "BIT")
                         {
-                            departmentId = Convert.ToInt32(reader["TeacherDeptId"]);
-                            departmentCode = reader["TeacherDeptCode"].ToString();
-                        }
-                        else if (role == "Admin" && reader["AdminDeptId"] != DBNull.Value)
-                        {
-                            departmentId = Convert.ToInt32(reader["AdminDeptId"]);
-                            departmentCode = reader["AdminDeptCode"].ToString();
-                        }
-                        else if (role == "Student" && reader["StudentDeptId"] != DBNull.Value)
-                        {
-                            departmentId = Convert.ToInt32(reader["StudentDeptId"]);
-                            departmentCode = reader["StudentDeptCode"].ToString();
-
-                            // NEW — only students have a semester
-                            if (reader["StudentSemester"] != DBNull.Value)
-                            {
-                                semester = Convert.ToInt32(reader["StudentSemester"]);
-                            }
-                        }
-
-                        Session["ProfileId"] = Convert.ToInt32(reader["ProfileId"]);
-                        Session["Username"] = reader["UserName"].ToString();
-                        Session["Role"] = role;
-                        Session["AccessLevel"] = accessLevel;
-                        Session["DepartmentId"] = departmentId;
-                        Session["DepartmentCode"] = departmentCode;
-                        Session["Semester"] = semester; // int? — null for Teacher/Admin, populated for Student
-
-                        reader.Close();
-
-                        string returnUrl = Request.QueryString["ReturnUrl"];
-                        if (!string.IsNullOrEmpty(returnUrl) && IsLocalUrl(returnUrl))
-                        {
-                            Response.Redirect(returnUrl);
-                            return;
-                        }
-
-                        if (role == "Student")
-                        {
-                            Response.Redirect("~/default.aspx");
-                        }
-                        else if (role == "Teacher" || role == "Staff")
-                        {
-                            string folderName = PermissionHelper.GetDepartmentAdminFolder(Session);
-                            if (!string.IsNullOrEmpty(folderName))
-                            {
-                                Response.Redirect("~/" + folderName + "/dash.aspx");
-                            }
-                            else
-                            {
-                                Label1.Text = "Your account has no department assigned. Contact DepartmentAdmin.";
-                            }
-                        }
-                        else if (role == "Admin")
-                        {
-                            if (accessLevel == "MainAdmin")
-                            {
-                                Response.Redirect("~/MainAdmin/Dash.aspx");
-                            }
-                            else if (accessLevel == "SuperAdmin")
-                            {
-                                Response.Redirect("~/SuperAdmin/Dash.aspx");
-                            }
-                            else if (accessLevel == "DepartmentAdmin")
-                            {
-                                string folderName = PermissionHelper.GetDepartmentAdminFolder(Session);
-                                if (!string.IsNullOrEmpty(folderName))
-                                {
-                                    Response.Redirect("~/" + folderName + "/dash.aspx");
-                                }
-                                else
-                                {
-                                    Label1.Text = "Your admin account has no department assigned. Contact MainAdmin.";
-                                }
-                            }
-                            else
-                            {
-                                Label1.Text = "Your account role is invalid. Please contact support.";
-                            }
+                            Response.Redirect("~/BIT_Admin/dash.aspx");
                         }
                         else
                         {
-                            Label1.Text = "Your account role is invalid. Please contact support.";
+                            Label1.Text = "No dashboard is set up yet for the "
+                                + (programCode ?? "assigned") + " department.";
                         }
                     }
                     else
                     {
-                        Label1.Text = "Incorrect username or password";
+                        Label1.Text = "Your account role is invalid. Please contact support.";
                     }
                 }
-                catch (Exception ex)
+                // 3. If Student, check Students table for StudentId, Department, and Semester
+                else if (string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase))
                 {
-                    Label1.Text = "An error occurred. Please try again.";
-                    Label1.ForeColor = System.Drawing.Color.Red;
+                    int studentId = 0;
+                    string departmentCode = null;
+                    string semester = null;
+
+                    string studentQuery = @"SELECT StudentId, Department, Semester
+                                             FROM Students
+                                             WHERE UserId = @UserId";
+
+                    using (SqlCommand cmd = new SqlCommand(studentQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@UserId", userId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                studentId = reader["StudentId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["StudentId"]);
+                                departmentCode = reader["Department"] == DBNull.Value ? null : reader["Department"].ToString();
+                                semester = reader["Semester"] == DBNull.Value ? null : reader["Semester"].ToString();
+                            }
+                        }
+                    }
+
+                    // Assign StudentId and student attributes to Session
+                    Session["StudentId"] = studentId;
+                    Session["DepartmentCode"] = departmentCode;
+                    Session["Semester"] = semester;
+
+                    Response.Redirect("~/default.aspx");
+                }
+                else
+                {
+                    Label1.Text = "Your account role is not recognized. Please contact support.";
                 }
             }
         }
 
-        private bool IsLocalUrl(string url)
+        private string GetProgramCode(SqlConnection conn, int programId)
         {
-            return !string.IsNullOrEmpty(url)
-                && ((url[0] == '/' && (url.Length == 1 || (url[1] != '/' && url[1] != '\\')))
-                    || (url.Length > 1 && url[0] == '~' && url[1] == '/'));
+            string programQuery = @"SELECT ProgramCode FROM Programs WHERE ProgramID = @ProgramId";
+
+            using (SqlCommand cmd = new SqlCommand(programQuery, conn))
+            {
+                cmd.Parameters.AddWithValue("@ProgramId", programId);
+                object result = cmd.ExecuteScalar();
+                return result == null || result == DBNull.Value ? null : result.ToString();
+            }
         }
 
         protected void BackHomeButton_Click(object sender, EventArgs e)

@@ -1,163 +1,719 @@
 ﻿using System;
 using System.Configuration;
-using System.Data;
 using System.Data.SqlClient;
+using System.IO;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 
-namespace Learning_System
+namespace uattendance.Student
 {
-    public partial class Profile : System.Web.UI.Page
+    public partial class StudentProfile : Page
     {
+        private string CS
+        {
+            get
+            {
+                ConnectionStringSettings setting =
+                    ConfigurationManager.ConnectionStrings["Attend"];
+
+                return setting == null ? "" : setting.ConnectionString;
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["ProfileId"] == null) Response.Redirect("~/login.aspx");
+            if (Page.Form != null)
+            {
+                Page.Form.Enctype = "multipart/form-data";
+            }
+
+            if (!IsStudentAuthenticated())
+            {
+                Response.Redirect("~/Login.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+
+            EnsureStudentId();
+            EnsureProfileTable();
 
             if (!IsPostBack)
             {
                 LoadProfile();
+                ShowView();
+            }
+        }
 
-                // Prefer the explicit returnUrl query string (always reliable).
-                // Fall back to the browser referrer, then to Default.aspx as a last resort.
-                string returnUrl = Request.QueryString["returnUrl"];
+        private bool IsStudentAuthenticated()
+        {
+            // Check if either UserId or ProfileId exists
+            bool hasUserId = Session["UserId"] != null || Session["ProfileId"] != null;
 
-                if (!string.IsNullOrEmpty(returnUrl))
+            // Verify role exists and matches 'Student'
+            bool isStudent = Session["Role"] != null &&
+                             Session["Role"].ToString().Equals("Student", StringComparison.OrdinalIgnoreCase);
+
+            return hasUserId && isStudent;
+        }
+
+        private void EnsureStudentId()
+        {
+            if (Session["StudentId"] != null) return;
+            if (string.IsNullOrWhiteSpace(CS)) return;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT TOP 1 StudentId FROM Students WHERE UserId=@UserId", conn))
                 {
-                    Session["ProfileReturnUrl"] = returnUrl;
+                    cmd.Parameters.AddWithValue("@UserId", Convert.ToInt32(Session["UserId"]));
+                    conn.Open();
+
+                    object result = cmd.ExecuteScalar();
+
+                    if (result != null && result != DBNull.Value)
+                    {
+                        Session["StudentId"] = Convert.ToInt32(result);
+                    }
                 }
-                else if (Request.UrlReferrer != null)
+            }
+            catch
+            {
+            }
+        }
+
+        private void EnsureProfileTable()
+        {
+            if (string.IsNullOrWhiteSpace(CS)) return;
+
+            try
+            {
+                string query = @"
+IF OBJECT_ID('dbo.StudentProfile','U') IS NULL
+BEGIN
+    CREATE TABLE dbo.StudentProfile
+    (
+        ProfileID INT IDENTITY(1,1) PRIMARY KEY,
+        StudentID INT NOT NULL UNIQUE,
+        Gender NVARCHAR(20) NULL,
+        Phone NVARCHAR(30) NULL,
+        DateOfBirth DATE NULL,
+        Address NVARCHAR(300) NULL,
+        City NVARCHAR(100) NULL,
+        Province NVARCHAR(100) NULL,
+        School NVARCHAR(180) NULL,
+        College NVARCHAR(180) NULL,
+        Background NVARCHAR(100) NULL,
+        ParentFirstName NVARCHAR(100) NULL,
+        ParentLastName NVARCHAR(100) NULL,
+        ParentPhone NVARCHAR(30) NULL,
+        ParentEmail NVARCHAR(150) NULL,
+        Ethnicity NVARCHAR(80) NULL,
+        PhotoPath NVARCHAR(300) NULL,
+        UpdatedAt DATETIME NULL
+    )
+END";
+
+                using (SqlConnection conn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    Session["ProfileReturnUrl"] = Request.UrlReferrer.PathAndQuery;
+                    cmd.CommandTimeout = 20;
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
                 }
-                else if (Session["ProfileReturnUrl"] == null)
-                {
-                    Session["ProfileReturnUrl"] = "~/Default.aspx";
-                }
+            }
+            catch
+            {
             }
         }
 
         private void LoadProfile()
         {
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["conn"].ConnectionString))
+            if (Session["StudentId"] == null)
             {
-                string query = @"
-                    SELECT 
-                        u.FullName, 
-                        u.Email, 
-                        u.ContactNumber, 
-                        u.Address, 
-                        u.DOB, 
-                        u.ProfilePhoto,
-                        sp.RollNumber,
-                        sp.ParentName,
-                        sp.ParentContact
-                    FROM UserProfile u
-                    LEFT JOIN StudentProfile sp ON sp.ProfileId = u.ProfileId
-                    WHERE u.ProfileId = @PID";
+                ShowAlert("Student profile was not found. Please login again.", false);
+                return;
+            }
 
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@PID", Session["ProfileId"]);
-                conn.Open();
+            if (string.IsNullOrWhiteSpace(CS))
+            {
+                ShowAlert("Database connection string 'Attend' was not found.", false);
+                return;
+            }
 
-                using (SqlDataReader dr = cmd.ExecuteReader())
+            try
+            {
+                int studentId = Convert.ToInt32(Session["StudentId"]);
+
+                using (SqlConnection conn = new SqlConnection(CS))
                 {
-                    if (dr.Read())
+                    conn.Open();
+
+                    bool studentsEmailExists = ColumnExists(conn, "Students", "Email");
+                    bool usersEmailExists = ColumnExists(conn, "Users", "Email");
+
+                    string studentEmailSelect = studentsEmailExists
+                        ? "ISNULL(s.Email,'') AS StudentEmail,"
+                        : "CAST('' AS NVARCHAR(150)) AS StudentEmail,";
+
+                    string userEmailSelect = usersEmailExists
+                        ? "ISNULL(u.Email,'') AS UserEmail,"
+                        : "CAST('' AS NVARCHAR(150)) AS UserEmail,";
+
+                    string query = @"
+SELECT TOP 1
+    s.FirstName,
+    s.LastName,
+    ISNULL(s.FirstName,'') + ' ' + ISNULL(s.LastName,'') AS FullName,
+    ISNULL(s.RollNumber,'') AS RollNumber,
+    ISNULL(s.Department,'') AS Department,
+    ISNULL(CONVERT(VARCHAR(20),s.Semester),'') AS Semester,
+    ISNULL(s.Section,'N/A') AS Section,
+    " + studentEmailSelect + @"
+    " + userEmailSelect + @"
+    ISNULL(sp.Gender,'') AS Gender,
+    ISNULL(sp.Phone,'') AS Phone,
+    ISNULL(CONVERT(VARCHAR,sp.DateOfBirth,23),'') AS DOB,
+    ISNULL(sp.Address,'') AS Address,
+    ISNULL(sp.City,'') AS City,
+    ISNULL(sp.Province,'') AS Province,
+    ISNULL(sp.School,'') AS School,
+    ISNULL(sp.College,'') AS College,
+    ISNULL(sp.Background,'') AS Background,
+    ISNULL(sp.ParentFirstName,'') AS ParentFirstName,
+    ISNULL(sp.ParentLastName,'') AS ParentLastName,
+    ISNULL(sp.ParentPhone,'') AS ParentPhone,
+    ISNULL(sp.ParentEmail,'') AS ParentEmail,
+    ISNULL(sp.Ethnicity,'') AS Ethnicity,
+    ISNULL(sp.PhotoPath,'') AS PhotoPath
+FROM Students s
+LEFT JOIN Users u ON s.UserId = u.UserId
+LEFT JOIN StudentProfile sp ON sp.StudentID = s.StudentId
+WHERE s.StudentId=@StudentId";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        txtFullName.Text = dr["FullName"].ToString();
-                        txtEmail.Text = dr["Email"].ToString();
-                        txtContact.Text = dr["ContactNumber"].ToString();
-                        txtAddress.Text = dr["Address"].ToString();
+                        cmd.Parameters.AddWithValue("@StudentId", studentId);
 
-                        if (dr["DOB"] != DBNull.Value)
-                            txtDOB.Text = Convert.ToDateTime(dr["DOB"]).ToString("yyyy-MM-dd");
+                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            if (!dr.Read())
+                            {
+                                ShowAlert("Student record was not found.", false);
+                                return;
+                            }
 
-                        txtLCID.Text = dr["RollNumber"] != DBNull.Value ? dr["RollNumber"].ToString() : "";
-                        txtParentName.Text = dr["ParentName"] != DBNull.Value ? dr["ParentName"].ToString() : "";
-                        txtParentContact.Text = dr["ParentContact"] != DBNull.Value ? dr["ParentContact"].ToString() : "";
+                            string fullName = GetVal(dr, "FullName", "Student Name").Trim();
+                            string dept = GetVal(dr, "Department", "BIT");
+                            string sem = GetVal(dr, "Semester", "");
+                            string section = GetVal(dr, "Section", "N/A");
+                            string roll = GetVal(dr, "RollNumber", "LC000000000");
+                            string email = GetVal(dr, "StudentEmail", "");
 
-                        // Sidebar labels
-                        lblDisplayName.Text = dr["FullName"].ToString();
-                        lblEmail.Text = dr["Email"].ToString();
-                        lblStudentId.Text = "Student ID: " + (dr["RollNumber"] != DBNull.Value ? dr["RollNumber"].ToString() : "");
+                            if (string.IsNullOrWhiteSpace(email))
+                            {
+                                email = GetVal(dr, "UserEmail", "");
+                            }
 
-                        if (dr["ProfilePhoto"] != DBNull.Value)
-                            imgProfile.ImageUrl = "data:image/jpeg;base64," + Convert.ToBase64String((byte[])dr["ProfilePhoto"]);
+                            string college = GetVal(dr, "College", "Texas College of Management and IT");
+                            string photoPath = GetVal(dr, "PhotoPath", "");
+
+                            lblHeroName.Text = Safe(fullName, "Student Name");
+                            lblHeroSem.Text = BuildHeroSubText(dept, sem, section);
+                            lblHeroRoll.Text = Safe(roll, "LC000000000");
+                            lblInitials.Text = GetInitials(fullName);
+
+                            lblViewEmail.Text = Safe(email, "student@example.com");
+                            lblViewCollege.Text = Safe(college, "Texas College of Management and IT");
+                            lblViewProgram.Text = Safe(dept, "BIT");
+
+                            lblHeroEmail.Text = Safe(email, "");
+                            lblHeroDept.Text = Safe(dept, "");
+                            lblHeroSection.Text = Safe(section, "");
+                            lblInfoRoll.Text = Safe(roll, "");
+                            lblInfoDept.Text = Safe(dept, "");
+                            lblInfoSem.Text = Safe(sem, "");
+                            lblInfoSection.Text = Safe(section, "");
+
+                            txtFullName.Text = Safe(fullName, "");
+                            txtEmail.Text = Safe(email, "");
+
+                            SetDropDown(ddlGender, GetVal(dr, "Gender", ""));
+                            txtPhone.Text = GetVal(dr, "Phone", "");
+                            txtDOB.Text = GetVal(dr, "DOB", "");
+                            txtAddress.Text = GetVal(dr, "Address", "");
+                            txtCity.Text = GetVal(dr, "City", "");
+                            SetDropDown(ddlProvince, GetVal(dr, "Province", ""));
+                            txtSchool.Text = GetVal(dr, "School", "");
+                            txtCollege.Text = Safe(college, "Texas College of Management and IT");
+                            SetDropDown(ddlBackground, GetVal(dr, "Background", ""));
+                            txtParentFirst.Text = GetVal(dr, "ParentFirstName", "");
+                            txtParentLast.Text = GetVal(dr, "ParentLastName", "");
+                            txtParentPhone.Text = GetVal(dr, "ParentPhone", "");
+                            txtParentEmail.Text = GetVal(dr, "ParentEmail", "");
+                            SetDropDown(ddlEthnicity, GetVal(dr, "Ethnicity", ""));
+
+                            SetProfilePhoto(photoPath, fullName);
+                        }
                     }
                 }
             }
-        }
-
-        protected void btnUpdate_Click(object sender, EventArgs e)
-        {
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["conn"].ConnectionString))
+            catch (Exception ex)
             {
-                conn.Open();
-                SqlTransaction tran = conn.BeginTransaction();
-
-                try
-                {
-                    // 1) Update UserProfile
-                    string userQuery = @"
-                        UPDATE UserProfile 
-                        SET FullName = @Name, 
-                            Email = @Email,
-                            ContactNumber = @Contact, 
-                            Address = @Addr,
-                            DOB = @DOB
-                        WHERE ProfileId = @PID";
-
-                    SqlCommand userCmd = new SqlCommand(userQuery, conn, tran);
-                    userCmd.Parameters.AddWithValue("@Name", txtFullName.Text.Trim());
-                    userCmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
-                    userCmd.Parameters.AddWithValue("@Contact", txtContact.Text.Trim());
-                    userCmd.Parameters.AddWithValue("@Addr", txtAddress.Text.Trim());
-
-                    if (DateTime.TryParse(txtDOB.Text, out DateTime dob))
-                        userCmd.Parameters.AddWithValue("@DOB", dob);
-                    else
-                        userCmd.Parameters.AddWithValue("@DOB", DBNull.Value);
-
-                    userCmd.Parameters.AddWithValue("@PID", Session["ProfileId"]);
-                    userCmd.ExecuteNonQuery();
-
-                    // 2) Update StudentProfile (ParentName / ParentContact)
-                    string studentQuery = @"
-                        UPDATE StudentProfile 
-                        SET ParentName = @ParentName, 
-                            ParentContact = @ParentContact
-                        WHERE ProfileId = @PID";
-
-                    SqlCommand studentCmd = new SqlCommand(studentQuery, conn, tran);
-                    studentCmd.Parameters.AddWithValue("@ParentName", txtParentName.Text.Trim());
-                    studentCmd.Parameters.AddWithValue("@ParentContact", txtParentContact.Text.Trim());
-                    studentCmd.Parameters.AddWithValue("@PID", Session["ProfileId"]);
-                    studentCmd.ExecuteNonQuery();
-
-                    tran.Commit();
-                    lblMsg.Text = "Profile Updated Successfully!";
-
-                    // Refresh sidebar + form values after update
-                    LoadProfile();
-                }
-                catch (Exception ex)
-                {
-                    tran.Rollback();
-
-                    if (ex is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
-                    {
-                        lblMsg.Text = "This email is already in use by another account.";
-                    }
-                    else
-                    {
-                        lblMsg.Text = "Update failed: " + ex.Message;
-                    }
-                }
+                ShowAlert("Error loading profile: " + ex.Message, false);
             }
         }
 
-        protected void BackHomeButton_Click(object sender, EventArgs e)
+        protected void btnOpenEdit_Click(object sender, EventArgs e)
         {
-            string returnUrl = Session["ProfileReturnUrl"] as string;
-            Response.Redirect(!string.IsNullOrEmpty(returnUrl) ? returnUrl : "~/Default.aspx");
+            HideAlert();
+            LoadProfile();
+            ShowEdit();
+        }
+
+        protected void btnBackToProfile_Click(object sender, EventArgs e)
+        {
+            HideAlert();
+            LoadProfile();
+            ShowView();
+        }
+
+        protected void btnReset_Click(object sender, EventArgs e)
+        {
+            HideAlert();
+            LoadProfile();
+            ShowEdit();
+        }
+
+        protected void btnSave_Click(object sender, EventArgs e)
+        {
+            if (Session["StudentId"] == null)
+            {
+                ShowAlert("Student profile was not found.", false);
+                ShowEdit();
+                return;
+            }
+
+            string validationMessage;
+
+            if (!ValidateMandatoryFields(out validationMessage))
+            {
+                ShowAlert(validationMessage, false);
+                ShowEdit();
+                return;
+            }
+
+            try
+            {
+                int studentId = Convert.ToInt32(Session["StudentId"]);
+                int userId = Convert.ToInt32(Session["UserId"]);
+
+                string firstName;
+                string lastName;
+                SplitName(txtFullName.Text.Trim(), out firstName, out lastName);
+
+                DateTime dobValue;
+                object dob = DBNull.Value;
+
+                if (DateTime.TryParse(txtDOB.Text.Trim(), out dobValue))
+                {
+                    dob = dobValue;
+                }
+
+                using (SqlConnection conn = new SqlConnection(CS))
+                {
+                    conn.Open();
+
+                    bool studentsEmailExists = ColumnExists(conn, "Students", "Email");
+                    bool usersEmailExists = ColumnExists(conn, "Users", "Email");
+
+                    string updateStudents = studentsEmailExists
+                        ? @"UPDATE Students SET FirstName=@FirstName, LastName=@LastName, Email=@Email WHERE StudentId=@StudentId;"
+                        : @"UPDATE Students SET FirstName=@FirstName, LastName=@LastName WHERE StudentId=@StudentId;";
+
+                    string updateUsers = usersEmailExists
+                        ? @"UPDATE Users SET Email=@Email WHERE UserId=@UserId;"
+                        : @"";
+
+                    string query = updateStudents + updateUsers + @"
+IF EXISTS (SELECT 1 FROM StudentProfile WHERE StudentID=@StudentId)
+    UPDATE StudentProfile SET
+        Gender=@Gender,
+        Phone=@Phone,
+        DateOfBirth=@DOB,
+        Address=@Address,
+        City=@City,
+        Province=@Province,
+        School=@School,
+        College=@College,
+        Background=@Background,
+        ParentFirstName=@ParentFirst,
+        ParentLastName=@ParentLast,
+        ParentPhone=@ParentPhone,
+        ParentEmail=@ParentEmail,
+        Ethnicity=@Ethnicity,
+        UpdatedAt=GETDATE()
+    WHERE StudentID=@StudentId
+ELSE
+    INSERT INTO StudentProfile
+    (StudentID,Gender,Phone,DateOfBirth,Address,City,Province,School,College,Background,
+     ParentFirstName,ParentLastName,ParentPhone,ParentEmail,Ethnicity,UpdatedAt)
+    VALUES
+    (@StudentId,@Gender,@Phone,@DOB,@Address,@City,@Province,@School,@College,@Background,
+     @ParentFirst,@ParentLast,@ParentPhone,@ParentEmail,@Ethnicity,GETDATE())";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        AddCommonParams(cmd, studentId, userId, firstName, lastName, dob);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                LoadProfile();
+                ShowAlert("Profile updated successfully.", true);
+                ShowView();
+            }
+            catch (Exception ex)
+            {
+                ShowAlert("Error saving profile: " + ex.Message, false);
+                ShowEdit();
+            }
+        }
+
+        protected void btnUploadPhoto_Click(object sender, EventArgs e)
+        {
+            HideAlert();
+
+            if (Session["StudentId"] == null)
+            {
+                ShowUploadMsg("Student profile was not found.", false);
+                ShowEdit();
+                return;
+            }
+
+            if (!fuPhoto.HasFile)
+            {
+                ShowUploadMsg("Please select a photo.", false);
+                ShowEdit();
+                return;
+            }
+
+            string ext = Path.GetExtension(fuPhoto.FileName).ToLower();
+
+            if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".gif")
+            {
+                ShowUploadMsg("Only JPG, JPEG, PNG, or GIF files are allowed.", false);
+                ShowEdit();
+                return;
+            }
+
+            if (fuPhoto.PostedFile.ContentLength > 2 * 1024 * 1024)
+            {
+                ShowUploadMsg("Photo size must be less than 2 MB.", false);
+                ShowEdit();
+                return;
+            }
+
+            try
+            {
+                int studentId = Convert.ToInt32(Session["StudentId"]);
+                string folder = Server.MapPath("~/Student/ProfilePhotos/");
+
+                if (!Directory.Exists(folder))
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                string fileName = "student_" + studentId + "_" + DateTime.Now.Ticks + ext;
+                string savePath = Path.Combine(folder, fileName);
+                string dbPath = "~/Student/ProfilePhotos/" + fileName;
+
+                fuPhoto.SaveAs(savePath);
+
+                using (SqlConnection conn = new SqlConnection(CS))
+                {
+                    conn.Open();
+
+                    string query = @"
+IF EXISTS (SELECT 1 FROM StudentProfile WHERE StudentID=@StudentId)
+    UPDATE StudentProfile SET PhotoPath=@PhotoPath, UpdatedAt=GETDATE()
+    WHERE StudentID=@StudentId
+ELSE
+    INSERT INTO StudentProfile (StudentID,PhotoPath,UpdatedAt)
+    VALUES (@StudentId,@PhotoPath,GETDATE())";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@StudentId", studentId);
+                        cmd.Parameters.AddWithValue("@PhotoPath", dbPath);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                LoadProfile();
+                ShowUploadMsg("Photo uploaded successfully.", true);
+                ShowEdit();
+            }
+            catch (Exception ex)
+            {
+                ShowUploadMsg("Upload failed: " + ex.Message, false);
+                ShowEdit();
+            }
+        }
+
+        private void AddCommonParams(SqlCommand cmd, int studentId, int userId, string firstName, string lastName, object dob)
+        {
+            cmd.Parameters.AddWithValue("@StudentId", studentId);
+            cmd.Parameters.AddWithValue("@UserId", userId);
+            cmd.Parameters.AddWithValue("@FirstName", firstName);
+            cmd.Parameters.AddWithValue("@LastName", lastName);
+            cmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
+            cmd.Parameters.AddWithValue("@Gender", ddlGender.SelectedValue);
+            cmd.Parameters.AddWithValue("@Phone", txtPhone.Text.Trim());
+            cmd.Parameters.AddWithValue("@DOB", dob);
+            cmd.Parameters.AddWithValue("@Address", txtAddress.Text.Trim());
+            cmd.Parameters.AddWithValue("@City", txtCity.Text.Trim());
+            cmd.Parameters.AddWithValue("@Province", ddlProvince.SelectedValue);
+            cmd.Parameters.AddWithValue("@School", txtSchool.Text.Trim());
+            cmd.Parameters.AddWithValue("@College", txtCollege.Text.Trim());
+            cmd.Parameters.AddWithValue("@Background", ddlBackground.SelectedValue);
+            cmd.Parameters.AddWithValue("@ParentFirst", txtParentFirst.Text.Trim());
+            cmd.Parameters.AddWithValue("@ParentLast", txtParentLast.Text.Trim());
+            cmd.Parameters.AddWithValue("@ParentPhone", txtParentPhone.Text.Trim());
+            cmd.Parameters.AddWithValue("@ParentEmail", txtParentEmail.Text.Trim());
+            cmd.Parameters.AddWithValue("@Ethnicity", ddlEthnicity.SelectedValue);
+        }
+
+        private bool ColumnExists(SqlConnection conn, string tableName, string columnName)
+        {
+            string query = @"
+SELECT COUNT(*)
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME=@TableName AND COLUMN_NAME=@ColumnName";
+
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            {
+                cmd.Parameters.AddWithValue("@TableName", tableName);
+                cmd.Parameters.AddWithValue("@ColumnName", columnName);
+
+                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+            }
+        }
+
+        private string GetVal(SqlDataReader dr, string column, string fallback)
+        {
+            try
+            {
+                int index = dr.GetOrdinal(column);
+
+                if (dr.IsDBNull(index)) return fallback;
+
+                return Convert.ToString(dr.GetValue(index));
+            }
+            catch
+            {
+                return fallback;
+            }
+        }
+
+        private void SetProfilePhoto(string path, string fullName)
+        {
+            lblInitials.Text = GetInitials(fullName);
+            imgProfileHero.ImageUrl = "";
+            imgProfileHero.Style["display"] = "none";
+            lblInitials.Style["display"] = "flex";
+
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                imgProfileHero.ImageUrl = ResolveUrl(path);
+                imgProfileHero.Style["display"] = "block";
+                lblInitials.Style["display"] = "none";
+                lblCurrentPhoto.Text = "Current photo: " + Path.GetFileName(path);
+            }
+            else
+            {
+                lblCurrentPhoto.Text = "No photo uploaded yet.";
+            }
+        }
+
+        private void SetDropDown(DropDownList ddl, string value)
+        {
+            ddl.ClearSelection();
+
+            ListItem item = ddl.Items.FindByValue(value);
+
+            if (item != null)
+            {
+                item.Selected = true;
+            }
+        }
+
+        private bool ValidateMandatoryFields(out string message)
+        {
+            if (string.IsNullOrWhiteSpace(txtFullName.Text))
+            {
+                message = "Full name is required.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtEmail.Text))
+            {
+                message = "Email is required.";
+                return false;
+            }
+
+            if (!IsValidEmail(txtEmail.Text.Trim()))
+            {
+                message = "Please enter a valid email address.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(ddlGender.SelectedValue))
+            {
+                message = "Gender is required.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtPhone.Text))
+            {
+                message = "Phone number is required.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtAddress.Text))
+            {
+                message = "Address is required.";
+                return false;
+            }
+
+            message = "";
+            return true;
+        }
+
+        private bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                return addr.Address.Equals(email, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void SplitName(string fullName, out string firstName, out string lastName)
+        {
+            fullName = fullName.Trim();
+            int space = fullName.IndexOf(' ');
+
+            if (space < 0)
+            {
+                firstName = fullName;
+                lastName = "";
+            }
+            else
+            {
+                firstName = fullName.Substring(0, space).Trim();
+                lastName = fullName.Substring(space + 1).Trim();
+            }
+        }
+
+        private void ShowView()
+        {
+            if (pnlProfileView != null)
+            {
+                pnlProfileView.Visible = true;
+            }
+
+            if (pnlEditProfile != null)
+            {
+                pnlEditProfile.Visible = false;
+            }
+        }
+
+        private void ShowEdit()
+        {
+            if (pnlProfileView != null)
+            {
+                pnlProfileView.Visible = false;
+            }
+
+            if (pnlEditProfile != null)
+            {
+                pnlEditProfile.Visible = true;
+            }
+        }
+
+        private void ShowUploadMsg(string msg, bool success)
+        {
+            lblUploadMsg.Text = (success ? "✔ " : "✖ ") + msg;
+            lblUploadMsg.CssClass = "alert-box " + (success ? "alert-success" : "alert-error");
+            lblUploadMsg.Visible = true;
+        }
+
+        private void ShowAlert(string msg, bool success)
+        {
+            pnlAlert.Visible = true;
+            pnlAlert.CssClass = "alert-box " + (success ? "alert-success" : "alert-error");
+            pnlAlert.Controls.Clear();
+            pnlAlert.Controls.Add(new LiteralControl(Server.HtmlEncode(msg)));
+        }
+
+        private void HideAlert()
+        {
+            if (pnlAlert != null)
+            {
+                pnlAlert.Visible = false;
+            }
+
+            if (lblUploadMsg != null)
+            {
+                lblUploadMsg.Visible = false;
+            }
+        }
+
+        private string GetInitials(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "ST";
+
+            string[] parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length >= 2)
+            {
+                return (parts[0][0].ToString() + parts[parts.Length - 1][0].ToString()).ToUpper();
+            }
+
+            return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        }
+
+        private static string FormatSem(string sem)
+        {
+            int n;
+            string[] ord = { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" };
+
+            if (int.TryParse(sem, out n) && n >= 1 && n <= ord.Length)
+            {
+                return ord[n - 1];
+            }
+
+            return string.IsNullOrEmpty(sem) ? "Current" : sem;
+        }
+
+        private string BuildHeroSubText(string dept, string sem, string section)
+        {
+            string program = Safe(dept, "BIT");
+            string semester = FormatSem(sem) + " Semester";
+            string sec = string.IsNullOrWhiteSpace(section) || section == "N/A" ? "" : " " + section;
+
+            return program + " " + semester + sec;
+        }
+
+        private string Safe(string value, string fallback)
+        {
+            return string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
         }
     }
 }

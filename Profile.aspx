@@ -1,611 +1,771 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="Learning_System.Profile" %>
+﻿<%@ Page Title="Profile" Language="C#" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="uattendance.Student.StudentProfile" %>
 
 <!DOCTYPE html>
-<html>
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>My Profile</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <title>Profile</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
         :root {
-            --primary: #10214F;
-            --secondary: #0A1638;
-            --accent: #2F6FED;
-            --pink: #FF2D8D;
-            --yellow: #F6B400;
-            --ink: #1E2433;
-            --muted: #6B7280;
-            --border: #E6E9F2;
-            --surface: #FFFFFF;
-            --bg-soft: #F4F6FB;
-            --lp-radius-lg: 24px;
+            --navy: #0B1F66;
+            --pink: #E91E8C;
+            --bg: #f3f6fc;
+            --text: #20242c;
+            --soft-blue: #eef3ff;
+            --soft-pink: #ffe8f4;
+            --danger: #dc2626;
         }
 
         * {
             box-sizing: border-box;
         }
 
-        html {
-            -webkit-text-size-adjust: 100%;
+        html, body {
+            overflow-x: hidden !important;
         }
 
         body {
+            background: var(--bg) !important;
             margin: 0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 0;
         }
 
-        .profile-page-bg {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background-color: #f5efe6;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='none' stroke='%232B397D' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.20'%3E%3Cg transform='translate(14,18) scale(1.35)'%3E%3Cpath d='M12 3L1 9l11 6 9-4.91V17'/%3E%3Cpath d='M5 12v5c0 0 2.5 3 7 3s7-3 7-3v-5'/%3E%3C/g%3E%3Cg transform='translate(116,18) scale(1.35)'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='3' y1='9' x2='21' y2='9'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cpolyline points='9,14 11,16 15,12'/%3E%3C/g%3E%3Cg transform='translate(14,118) scale(1.35)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolyline points='12,7 12,12 15,15'/%3E%3C/g%3E%3Cg transform='translate(116,118) scale(1.35)'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M4,20 C4,16 7.6,13 12,13 C16.4,13 20,16 20,20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"), radial-gradient(ellipse at 12% 15%, rgba(210,140,60,.22) 0%, transparent 50%), radial-gradient(ellipse at 88% 88%, rgba(200,100,80,.16) 0%, transparent 50%), radial-gradient(ellipse at 55% 45%, rgba(240,200,100,.12) 0%, transparent 45%);
-            background-size: 200px 200px, 100% 100%, 100% 100%, 100% 100%;
-            border-radius: var(--lp-radius-lg);
-            padding: 48px 0;
+        .profile-page {
             min-height: 100vh;
-            min-height: 100dvh;
+            padding: 18px 10px 108px;
+            background: var(--bg);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: var(--text);
         }
 
-        .profile-wrapper {
-            max-width: 900px;
+        .profile-wrap {
+            width: 100%;
+            max-width: 430px;
             margin: 0 auto;
-            padding: 0 16px;
         }
 
-        .profile-card {
-            background: var(--surface);
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            box-shadow: 0 20px 45px rgba(16, 33, 79, 0.10);
+        .alert-box {
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 750;
+            line-height: 1.4;
         }
 
-        /* ---------- Banner ---------- */
+        .alert-success {
+            background: #e8fff0;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
 
-        .profile-banner {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            padding: 34px 36px 30px;
-            position: relative;
-            display: flex;
+        .alert-error {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+        }
+
+        /* HERO */
+        .profile-hero {
+            background: var(--navy);
+            border-radius: 15px;
+            padding: 24px 18px;
+            min-height: 148px;
+            display: grid;
+            grid-template-columns: 112px minmax(0,1fr);
+            gap: 14px;
             align-items: center;
+            box-shadow: 0 8px 22px rgba(11,31,102,.18);
+            margin-bottom: 26px;
         }
 
-        .lp-back-home-link {
-            position: absolute;
-            top: 8px;
-            right: 20px;
-            width: 40px;
-            height: 40px;
-            display: inline-flex;
+        .avatar-circle {
+            width: 94px;
+            height: 94px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid rgba(255,255,255,.9);
+            background: #e9eef8;
+            display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 34px;
-            font-weight: 400;
-            line-height: 1;
-            color: rgba(255, 255, 255, 0.65);
-            background: none;
-            border-radius: 50%;
-            text-decoration: none;
-            z-index: 2;
-            transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease;
-            -webkit-tap-highlight-color: transparent;
         }
 
-            .lp-back-home-link:hover {
-                color: #fff;
-                transform: scale(1.1);
-                text-decoration: none;
-            }
-
-            .lp-back-home-link:active {
-                background: rgba(255, 255, 255, 0.12);
-            }
-
-        .profile-banner::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 0;
+        .avatar-img {
             width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, var(--pink), var(--yellow));
-        }
-
-        .profile-banner-text {
-            padding-right: 36px;
-        }
-
-        .profile-banner-text h2 {
-            color: #fff;
-            font-weight: 700;
-            font-size: 1.5rem;
-            margin: 0;
-            letter-spacing: 0.2px;
-        }
-
-        .profile-banner-text p {
-            color: rgba(255, 255, 255, 0.65);
-            margin: 4px 0 0;
-            font-size: 0.88rem;
-            font-weight: 400;
-        }
-
-        /* ---------- Body layout ---------- */
-
-        .profile-body {
-            padding: 36px 36px 38px;
-        }
-
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            margin: 0 -12px;
-        }
-
-        .col-md-4 {
-            flex: 0 0 33.3333%;
-            max-width: 33.3333%;
-            padding: 0 12px;
-        }
-
-        .col-md-8 {
-            flex: 0 0 66.6667%;
-            max-width: 66.6667%;
-            padding: 0 12px;
-        }
-
-        .photo-col {
-            text-align: center;
-        }
-
-        .profile-id-card {
-            background: linear-gradient(160deg, var(--primary), var(--secondary));
-            border-radius: 18px;
-            padding: 32px 20px 26px;
-            box-shadow: 0 12px 28px rgba(16, 33, 79, 0.20);
-        }
-
-        .photo-frame {
-            position: relative;
-            display: inline-block;
-        }
-
-            .photo-frame .img-circle {
-                width: 112px;
-                height: 112px;
-                border-radius: 50%;
-                object-fit: cover;
-                border: 3px solid rgba(255, 255, 255, 0.85);
-                box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
-                background: #eef0fa;
-                display: block;
-            }
-
-        .change-badge {
-            position: absolute;
-            bottom: -4px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(15, 20, 40, 0.85);
-            color: #fff;
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            padding: 7px 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            white-space: nowrap;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-            user-select: none;
-            transition: background 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            min-height: 30px;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-            .change-badge:hover {
-                background: var(--pink);
-            }
-
-        .file-upload-hidden {
+            height: 100%;
+            object-fit: cover;
             display: none;
         }
 
-        .id-name {
+        .avatar-initials {
+            color: var(--navy);
+            font-size: 27px;
+            font-weight: 900;
+        }
+
+        .hero-info {
+            min-width: 0;
+        }
+
+        .hero-name {
             color: #fff;
-            font-weight: 700;
-            font-size: 1.05rem;
-            margin-top: 24px;
-            margin-bottom: 0;
-            display: block;
-            text-align: center;
-            width: 100%;
-            clear: both;
-            word-break: break-word;
+            font-size: 16px;
+            font-weight: 900;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .id-email {
-            display: block;
-            color: rgba(255, 255, 255, 0.72);
-            font-size: 0.82rem;
-            font-weight: 400;
-            margin-top: 6px;
-            word-break: break-all;
+        .hero-sub {
+            margin-top: 5px;
+            color: rgba(255,255,255,.78);
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.3;
         }
 
-        .id-student {
-            display: inline-block;
-            color: #fff;
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            margin-top: 12px;
-            padding: 4px 12px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 20px;
+        .roll-chip {
+            margin-top: 10px;
+            display: inline-flex;
+            min-height: 24px;
+            padding: 3px 13px;
+            background: #fff;
+            color: #222;
+            border: 1.7px solid var(--pink);
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 900;
+            max-width: 100%;
         }
 
-        /* ---------- Form section ---------- */
-
-        .form-section {
-            padding-top: 4px;
-        }
-
-        .form-section-heading {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin: 0 0 18px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .form-section label {
-            font-weight: 600;
-            color: var(--ink);
-            font-size: 0.82rem;
-            letter-spacing: 0.1px;
-            margin-bottom: 6px;
-            display: block;
-        }
-
-        .form-section .form-control {
-            width: 100%;
-            border: 1px solid var(--border);
-            background: var(--bg-soft);
-            border-radius: 10px;
-            padding: 11px 14px;
-            font-family: inherit;
-            font-size: 0.92rem;
-            color: var(--ink);
-            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-            /* Prevents iOS Safari from auto-zooming into inputs (needs >=16px font) */
-            font-size: max(0.92rem, 16px);
-        }
-
-            .form-section .form-control::placeholder {
-                color: #9AA1B2;
-            }
-
-            .form-section .form-control:focus {
-                border-color: var(--accent);
-                background: #fff;
-                box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.14);
-                outline: none;
-            }
-
-        .mb-3 {
+        /* INFO */
+        .info-card {
+            background: #fff;
+            border: 1px solid rgba(31,41,55,.22);
+            border-radius: 14px;
+            padding: 15px 15px 16px;
             margin-bottom: 18px;
         }
 
-        .form-row {
+        .card-title {
+            margin: 0 0 14px;
+            font-size: 16px;
+            font-weight: 900;
+            color: #1f2933;
+        }
+
+        .info-list {
             display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 15px;
         }
 
-            .form-row .mb-3 {
-                flex: 1 1 200px;
-                min-width: 0;
-            }
-
-        .form-control[readonly] {
-            background: #EEF0F5;
-            color: var(--muted);
-            cursor: not-allowed;
+        .info-item {
+            display: grid;
+            grid-template-columns: 38px minmax(0,1fr);
+            gap: 12px;
+            align-items: flex-start;
         }
 
-        .form-actions {
+        .info-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: var(--soft-blue);
+            color: var(--navy);
             display: flex;
             align-items: center;
-            gap: 16px;
-            margin-top: 8px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
+            justify-content: center;
+            font-size: 13px;
         }
 
-        .btn-update {
-            background: var(--primary);
-            border: none;
-            color: #fff;
+        .info-label {
+            color: #6b7280;
+            font-size: 13px;
             font-weight: 600;
-            font-size: 0.9rem;
-            padding: 12px 32px;
-            border-radius: 10px;
-            letter-spacing: 0.2px;
-            box-shadow: 0 6px 16px rgba(16, 33, 79, 0.22);
-            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .info-value {
+            margin-top: 3px;
+            color: #222;
+            font-size: 13.5px;
+            font-weight: 800;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        /* ACTION */
+        .action-row {
+            width: 100%;
+            min-height: 48px;
+            padding: 0 15px 0 16px;
+            border: 1px solid rgba(31,41,55,.24);
+            border-radius: 13px;
+            background: #fff;
+            color: #1f2933 !important;
+            text-decoration: none !important;
+            display: grid;
+            grid-template-columns: 34px minmax(0,1fr) 18px;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 7px rgba(15,23,42,.035);
             cursor: pointer;
-            min-height: 44px;
-            -webkit-tap-highlight-color: transparent;
+            font-size: 14px;
+            font-weight: 750;
         }
 
-            .btn-update:hover {
-                background: var(--accent);
-                transform: translateY(-1px);
-                box-shadow: 0 8px 20px rgba(47, 111, 237, 0.28);
-            }
-
-        .msg-label {
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: #B45309;
-            background: #FEF3E2;
-            padding: 8px 14px;
-            border-radius: 8px;
+        .action-row:hover {
+            background: #fbfcff;
         }
 
-            .msg-label:empty {
-                display: none;
-            }
+        .action-icon {
+            width: 25px;
+            height: 25px;
+            border-radius: 4px;
+            background: var(--soft-pink);
+            color: var(--pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
 
-        /* ---------- Responsive ---------- */
+        .action-arrow {
+            color: #111827;
+            font-size: 14px;
+            text-align: right;
+        }
 
-        @media (max-width: 767px) {
-            .profile-page-bg {
-                padding: 20px 0;
-                border-radius: 0;
-            }
+        /* EDIT */
+        .panel-card {
+            background: #fff;
+            border: 1px solid rgba(31,41,55,.18);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 14px rgba(15,23,42,.04);
+        }
 
-            .profile-wrapper {
-                padding: 0 12px;
-            }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
 
-            .profile-card {
-                border-radius: 16px;
-            }
+        .panel-title {
+            margin: 0;
+            color: var(--navy);
+            font-size: 18px;
+            font-weight: 900;
+        }
 
-            .profile-banner {
-                padding: 22px 50px 20px 20px;
-            }
+        .back-link {
+            border: 0;
+            background: transparent;
+            color: var(--pink) !important;
+            font-size: 13px;
+            font-weight: 850;
+            text-decoration: none !important;
+            cursor: pointer;
+        }
 
-            .lp-back-home-link {
-                top: 6px;
-                right: 8px;
-            }
+        .required-note {
+            margin: 0 0 12px;
+            color: #6b7280;
+            font-size: 12px;
+            line-height: 1.4;
+        }
 
-            .profile-banner-text {
-                padding-right: 0;
-            }
+        .req {
+            color: var(--danger);
+            font-weight: 900;
+            margin-left: 3px;
+        }
 
-            .profile-banner-text h2 {
-                font-size: 1.15rem;
-            }
+        .upload-box {
+            padding: 14px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+            margin-bottom: 16px;
+        }
 
-            .profile-banner-text p {
-                font-size: 0.82rem;
-            }
+        .upload-title {
+            color: #111827;
+            font-size: 14px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
 
-            .profile-body {
-                padding: 20px 16px 24px;
-            }
+        .file-input {
+            width: 100%;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #d7dce5;
+            border-radius: 11px;
+            font-size: 13px;
+        }
 
-            .col-md-4, .col-md-8 {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
+        .upload-btn {
+            margin-top: 10px;
+            width: 100%;
+            min-height: 40px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--navy);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 850;
+            cursor: pointer;
+        }
 
-            .photo-col {
-                margin-bottom: 20px;
-            }
+        .current-photo {
+            display: block;
+            margin-top: 8px;
+            color: #6b7280;
+            font-size: 12px;
+            line-height: 1.4;
+        }
 
-            .profile-id-card {
-                padding: 22px 16px 20px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-            }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
 
-            .photo-frame .img-circle {
-                width: 92px;
-                height: 92px;
-            }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
 
-            .id-name {
-                margin-top: 20px;
-                font-size: 1rem;
-            }
+        .field label {
+            color: #374151;
+            font-size: 12px;
+            font-weight: 850;
+        }
 
-            .form-section-heading {
-                margin-bottom: 14px;
-            }
+        .input,
+        .select {
+            width: 100%;
+            min-height: 42px;
+            border: 1px solid #d7dce5;
+            border-radius: 11px;
+            background: #fff;
+            padding: 0 12px;
+            color: #111827;
+            font-size: 13.5px;
+            outline: none;
+        }
 
-            .form-row {
-                flex-direction: column;
-                gap: 0;
-            }
+        .input:focus,
+        .select:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(11,31,102,.08);
+        }
 
-                .form-row .mb-3 {
-                    flex: 1 1 100%;
-                }
+        textarea.input {
+            min-height: 72px;
+            padding-top: 10px;
+            resize: vertical;
+        }
 
-            .mb-3 {
-                margin-bottom: 14px;
-            }
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
 
-            .form-section .form-control {
-                padding: 12px 14px;
-            }
+        .main-btn,
+        .ghost-btn {
+            min-height: 42px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 900;
+            cursor: pointer;
+        }
 
-            .form-actions {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 12px;
-            }
+        .main-btn {
+            border: 0;
+            background: var(--pink);
+            color: #fff;
+        }
 
-            .btn-update {
-                width: 100%;
-                text-align: center;
-                padding: 13px 24px;
-            }
+        .main-btn:disabled {
+            background: #d1d5db !important;
+            color: #6b7280 !important;
+            cursor: not-allowed !important;
+        }
 
-            .msg-label {
-                text-align: center;
+        .ghost-btn {
+            border: 1px solid #d1d5db;
+            background: #fff;
+            color: #374151;
+        }
+
+        .hidden-lite {
+            display: none !important;
+        }
+
+        @media(min-width:721px) {
+            .profile-page {
+                padding-bottom: 32px;
             }
         }
 
-        @media (max-width: 400px) {
-            .profile-wrapper {
-                padding: 0 8px;
+        @media(max-width:390px) {
+            .profile-page {
+                padding: 18px 7px 110px;
             }
 
-            .profile-banner {
-                padding: 18px 46px 18px 16px;
+            .profile-hero {
+                grid-template-columns: 104px minmax(0,1fr);
+                padding: 22px 17px;
+                gap: 10px;
             }
 
-            .profile-body {
-                padding: 16px 12px 20px;
+            .avatar-circle {
+                width: 88px;
+                height: 88px;
             }
 
-            .profile-id-card {
-                padding: 18px 12px 16px;
+            .hero-name {
+                font-size: 15.5px;
             }
 
-            .photo-frame .img-circle {
-                width: 80px;
-                height: 80px;
+            .hero-sub {
+                font-size: 12.5px;
             }
 
-            .id-name {
-                font-size: 0.95rem;
-            }
-
-            .id-email,
-            .id-student {
-                font-size: 0.75rem;
-            }
-
-            .change-badge {
-                font-size: 0.62rem;
-                padding: 6px 11px;
+            .roll-chip {
+                font-size: 12px;
+                padding-left: 11px;
+                padding-right: 11px;
             }
         }
     </style>
 </head>
 <body>
     <form id="form1" runat="server">
-        <div class="profile-page-bg" onclick="if(event.target === this){ __doPostBack('<%= LinkButton1.UniqueID %>',''); }">
-            <div class="profile-wrapper">
-                <div class="profile-card" onclick="event.stopPropagation();">
+        <div class="profile-page">
+            <div class="profile-wrap">
 
-                    <div class="profile-banner">
-                        <asp:LinkButton ID="LinkButton1" runat="server" CssClass="lp-back-home-link" OnClick="BackHomeButton_Click" ToolTip="Back to Home">
-        &times;
-                        </asp:LinkButton>
-                        <div class="profile-banner-text">
-                            <h2>My Profile</h2>
-                            <p>Manage your personal information and photo</p>
+                <asp:Panel ID="pnlAlert" runat="server" Visible="false" />
+
+                <asp:Panel ID="pnlProfileView" runat="server">
+                    <div class="profile-hero">
+                        <div class="avatar-circle">
+                            <asp:Image ID="imgProfileHero" runat="server"
+                                CssClass="avatar-img"
+                                AlternateText="Profile Photo" />
+
+                            <asp:Label ID="lblInitials" runat="server"
+                                CssClass="avatar-initials"
+                                Text="ST" />
+                        </div>
+
+                        <div class="hero-info">
+                            <div class="hero-name">
+                                <asp:Label ID="lblHeroName" runat="server" Text="Student Name" />
+                            </div>
+
+                            <div class="hero-sub">
+                                <asp:Label ID="lblHeroSem" runat="server" Text="BIT 2nd Semester" />
+                            </div>
+
+                            <div class="roll-chip">
+                                <asp:Label ID="lblHeroRoll" runat="server" Text="LC000000000" />
+                            </div>
                         </div>
                     </div>
 
-                    <div class="profile-body">
-                        <div class="row">
-                            <div class="col-md-4 photo-col">
-                                <div class="profile-id-card">
-                                    <div class="photo-frame">
-                                        <asp:Image ID="imgProfile" runat="server" CssClass="img-circle" />
-                                        <span class="change-badge" onclick="document.getElementById('<%= fileUpload.ClientID %>').click();">
-                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                                <circle cx="12" cy="13" r="4" />
-                                            </svg>
-                                            Change
-                                        </span>
-                                    </div>
-                                    <asp:FileUpload ID="fileUpload" runat="server" CssClass="file-upload-hidden"
-                                        onchange="__doPostBack('<%= btnUpdate.UniqueID %>','');" />
+                    <div class="info-card">
+                        <h2 class="card-title">Personal Information</h2>
 
-                                    <asp:Label ID="lblDisplayName" runat="server" CssClass="id-name" />
-                                    <asp:Label ID="lblEmail" runat="server" CssClass="id-email" />
-                                    <asp:Label ID="lblStudentId" runat="server" CssClass="id-student" />
+                        <div class="info-list">
+                            <div class="info-item">
+                                <div class="info-icon"><i class="far fa-envelope"></i></div>
+                                <div>
+                                    <div class="info-label">Email</div>
+                                    <div class="info-value">
+                                        <asp:Label ID="lblViewEmail" runat="server" Text="student@example.com" />
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="col-md-8 form-section">
-                                <p class="form-section-heading">Personal Information</p>
-
-                                <div class="form-row">
-                                    <div class="mb-3">
-                                        <label>Full Name</label>
-                                        <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" placeholder="Enter your full name" />
-                                    </div>
-                                    <div class="mb-3">
-                                        <label>Email</label>
-                                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" TextMode="Email" placeholder="Enter your email" />
+                            <div class="info-item">
+                                <div class="info-icon"><i class="fas fa-school"></i></div>
+                                <div>
+                                    <div class="info-label">College</div>
+                                    <div class="info-value">
+                                        <asp:Label ID="lblViewCollege" runat="server" Text="Texas College of Management and IT" />
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="form-row">
-                                    <div class="mb-3">
-                                        <label>Contact Number</label>
-                                        <asp:TextBox ID="txtContact" runat="server" CssClass="form-control" placeholder="Enter your contact number" />
+                            <div class="info-item">
+                                <div class="info-icon"><i class="fas fa-graduation-cap"></i></div>
+                                <div>
+                                    <div class="info-label">Program</div>
+                                    <div class="info-value">
+                                        <asp:Label ID="lblViewProgram" runat="server" Text="BIT" />
                                     </div>
-                                    <div class="mb-3">
-                                        <label>Date of Birth</label>
-                                        <asp:TextBox ID="txtDOB" runat="server" CssClass="form-control" TextMode="Date" />
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="mb-3">
-                                        <label>Parent's Name</label>
-                                        <asp:TextBox ID="txtParentName" runat="server" CssClass="form-control" placeholder="Enter parent's name" />
-                                    </div>
-                                    <div class="mb-3">
-                                        <label>Parent's Contact Number</label>
-                                        <asp:TextBox ID="txtParentContact" runat="server" CssClass="form-control" placeholder="Enter parent's contact number" />
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="mb-3">
-                                        <label>LCID</label>
-                                        <asp:TextBox ID="txtLCID" runat="server" CssClass="form-control" ReadOnly="true" placeholder="LC00017003701" />
-                                    </div>
-                                    <div class="mb-3">
-                                        <label>Address</label>
-                                        <asp:TextBox ID="txtAddress" runat="server" CssClass="form-control" placeholder="Enter your address" />
-                                    </div>
-                                </div>
-
-                                <div class="form-actions">
-                                    <asp:Button ID="btnUpdate" runat="server" Text="Update Profile" CssClass="btn btn-update" OnClick="btnUpdate_Click" />
-                                    <asp:Label ID="lblMsg" runat="server" CssClass="msg-label" />
                                 </div>
                             </div>
                         </div>
                     </div>
 
+                    <asp:LinkButton ID="btnEditProfile" runat="server"
+                        CssClass="action-row"
+                        CausesValidation="false"
+                        OnClick="btnOpenEdit_Click">
+                        <span class="action-icon"><i class="fas fa-user-pen"></i></span>
+                        <span>Edit Profile</span>
+                        <span class="action-arrow"><i class="fas fa-chevron-right"></i></span>
+                    </asp:LinkButton>
+                </asp:Panel>
+
+                <asp:Panel ID="pnlEditProfile" runat="server" Visible="false">
+                    <div class="panel-card">
+
+                        <div class="panel-head">
+                            <h2 class="panel-title">Edit Profile</h2>
+
+                            <asp:LinkButton ID="btnCancelEdit" runat="server"
+                                CssClass="back-link"
+                                CausesValidation="false"
+                                OnClick="btnBackToProfile_Click">
+                                Back
+                            </asp:LinkButton>
+                        </div>
+
+                        <p class="required-note">
+                            Fields marked with <span class="req">*</span> are required before saving.
+                        </p>
+
+                        <div class="upload-box">
+                            <div class="upload-title">Profile Photo</div>
+
+                            <asp:FileUpload ID="fuPhoto" runat="server" CssClass="file-input" />
+
+                            <asp:Button ID="btnUploadPhoto" runat="server"
+                                Text="Upload Photo"
+                                CssClass="upload-btn"
+                                CausesValidation="false"
+                                OnClick="btnUploadPhoto_Click" />
+
+                            <asp:Label ID="lblCurrentPhoto" runat="server"
+                                CssClass="current-photo"
+                                Text="No photo uploaded yet." />
+
+                            <asp:Label ID="lblUploadMsg" runat="server" Visible="false" />
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>Full Name <span class="req">*</span></label>
+                                <asp:TextBox ID="txtFullName" runat="server"
+                                    CssClass="input"
+                                    ClientIDMode="Static"
+                                    MaxLength="120" />
+                            </div>
+
+                            <div class="field">
+                                <label>Email <span class="req">*</span></label>
+                                <asp:TextBox ID="txtEmail" runat="server"
+                                    CssClass="input"
+                                    ClientIDMode="Static"
+                                    TextMode="Email"
+                                    MaxLength="150" />
+                            </div>
+
+                            <div class="field">
+                                <label>Gender <span class="req">*</span></label>
+                                <asp:DropDownList ID="ddlGender" runat="server"
+                                    CssClass="select"
+                                    ClientIDMode="Static">
+                                    <asp:ListItem Value="">Select Gender</asp:ListItem>
+                                    <asp:ListItem Value="Male">Male</asp:ListItem>
+                                    <asp:ListItem Value="Female">Female</asp:ListItem>
+                                    <asp:ListItem Value="Other">Other</asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+
+                            <div class="field">
+                                <label>Phone Number <span class="req">*</span></label>
+                                <asp:TextBox ID="txtPhone" runat="server"
+                                    CssClass="input"
+                                    ClientIDMode="Static"
+                                    MaxLength="20" />
+                            </div>
+
+                            <div class="field">
+                                <label>Address <span class="req">*</span></label>
+                                <asp:TextBox ID="txtAddress" runat="server"
+                                    CssClass="input"
+                                    ClientIDMode="Static"
+                                    TextMode="MultiLine" />
+                            </div>
+
+                            <div class="field">
+                                <label>Date of Birth</label>
+                                <asp:TextBox ID="txtDOB" runat="server"
+                                    CssClass="input"
+                                    TextMode="Date" />
+                            </div>
+
+                            <div class="field">
+                                <label>City</label>
+                                <asp:TextBox ID="txtCity" runat="server"
+                                    CssClass="input"
+                                    MaxLength="80" />
+                            </div>
+
+                            <div class="field">
+                                <label>Province</label>
+                                <asp:DropDownList ID="ddlProvince" runat="server" CssClass="select">
+                                    <asp:ListItem Value="">Select Province</asp:ListItem>
+                                    <asp:ListItem Value="Koshi">Koshi</asp:ListItem>
+                                    <asp:ListItem Value="Madhesh">Madhesh</asp:ListItem>
+                                    <asp:ListItem Value="Bagmati">Bagmati</asp:ListItem>
+                                    <asp:ListItem Value="Gandaki">Gandaki</asp:ListItem>
+                                    <asp:ListItem Value="Lumbini">Lumbini</asp:ListItem>
+                                    <asp:ListItem Value="Karnali">Karnali</asp:ListItem>
+                                    <asp:ListItem Value="Sudurpashchim">Sudurpashchim</asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+
+                            <div class="field">
+                                <label>School</label>
+                                <asp:TextBox ID="txtSchool" runat="server" CssClass="input" MaxLength="150" />
+                            </div>
+
+                            <div class="field">
+                                <label>College</label>
+                                <asp:TextBox ID="txtCollege" runat="server" CssClass="input" MaxLength="150" />
+                            </div>
+
+                            <div class="field">
+                                <label>Background</label>
+                                <asp:DropDownList ID="ddlBackground" runat="server" CssClass="select">
+                                    <asp:ListItem Value="">Select Background</asp:ListItem>
+                                    <asp:ListItem Value="+2 Science">+2 Science</asp:ListItem>
+                                    <asp:ListItem Value="+2 Management">+2 Management</asp:ListItem>
+                                    <asp:ListItem Value="+2 Humanities">+2 Humanities</asp:ListItem>
+                                    <asp:ListItem Value="Diploma">Diploma</asp:ListItem>
+                                    <asp:ListItem Value="Other">Other</asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+
+                            <div class="field">
+                                <label>Parent First Name</label>
+                                <asp:TextBox ID="txtParentFirst" runat="server" CssClass="input" MaxLength="80" />
+                            </div>
+
+                            <div class="field">
+                                <label>Parent Last Name</label>
+                                <asp:TextBox ID="txtParentLast" runat="server" CssClass="input" MaxLength="80" />
+                            </div>
+
+                            <div class="field">
+                                <label>Parent Phone</label>
+                                <asp:TextBox ID="txtParentPhone" runat="server" CssClass="input" MaxLength="20" />
+                            </div>
+
+                            <div class="field">
+                                <label>Parent Email</label>
+                                <asp:TextBox ID="txtParentEmail" runat="server" CssClass="input" TextMode="Email" MaxLength="150" />
+                            </div>
+
+                            <div class="field">
+                                <label>Ethnicity</label>
+                                <asp:DropDownList ID="ddlEthnicity" runat="server" CssClass="select">
+                                    <asp:ListItem Value="">Select Ethnicity</asp:ListItem>
+                                    <asp:ListItem Value="Brahmin/Chhetri">Brahmin/Chhetri</asp:ListItem>
+                                    <asp:ListItem Value="Janajati">Janajati</asp:ListItem>
+                                    <asp:ListItem Value="Madhesi">Madhesi</asp:ListItem>
+                                    <asp:ListItem Value="Dalit">Dalit</asp:ListItem>
+                                    <asp:ListItem Value="Muslim">Muslim</asp:ListItem>
+                                    <asp:ListItem Value="Other">Other</asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <asp:Button ID="btnSave" runat="server"
+                                Text="Save Profile"
+                                CssClass="main-btn"
+                                ClientIDMode="Static"
+                                OnClick="btnSave_Click" />
+
+                            <asp:Button ID="btnReset" runat="server"
+                                Text="Reset"
+                                CssClass="ghost-btn"
+                                CausesValidation="false"
+                                OnClick="btnReset_Click" />
+                        </div>
+                    </div>
+                </asp:Panel>
+
+                <div class="hidden-lite">
+                    <asp:Label ID="lblHeroEmail" runat="server" />
+                    <asp:Label ID="lblHeroDept" runat="server" />
+                    <asp:Label ID="lblHeroSection" runat="server" />
+                    <asp:Label ID="lblInfoRoll" runat="server" />
+                    <asp:Label ID="lblInfoDept" runat="server" />
+                    <asp:Label ID="lblInfoSem" runat="server" />
+                    <asp:Label ID="lblInfoSection" runat="server" />
                 </div>
+
             </div>
-            
         </div>
     </form>
+
+    <script>
+        (function () {
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            function isEmail(v) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+            }
+
+            function validateRequired() {
+                var name = byId('txtFullName');
+                var email = byId('txtEmail');
+                var gender = byId('ddlGender');
+                var phone = byId('txtPhone');
+                var address = byId('txtAddress');
+                var save = byId('btnSave');
+
+                if (!save) return;
+
+                var ok =
+                    name && name.value.trim().length >= 2 &&
+                    email && isEmail(email.value.trim()) &&
+                    gender && gender.value.trim() !== '' &&
+                    phone && phone.value.trim().length >= 7 &&
+                    address && address.value.trim().length >= 3;
+
+                save.disabled = !ok;
+            }
+
+            ['txtFullName', 'txtEmail', 'ddlGender', 'txtPhone', 'txtAddress'].forEach(function (id) {
+                var el = byId(id);
+                if (!el) return;
+                el.addEventListener('input', validateRequired);
+                el.addEventListener('change', validateRequired);
+            });
+
+            validateRequired();
+        }());
+    </script>
 </body>
 </html>

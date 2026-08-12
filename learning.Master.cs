@@ -11,6 +11,7 @@ namespace Learning_System
 {
     public partial class learning : System.Web.UI.MasterPage
     {
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack) // Ensure this only runs on the first load
@@ -23,18 +24,21 @@ namespace Learning_System
                     string connString = ConfigurationManager.ConnectionStrings["conn"].ConnectionString;
                     using (SqlConnection conn = new SqlConnection(connString))
                     {
-                        string query = "SELECT ProfilePhoto FROM UserProfile WHERE ProfileId = @PID";
+                        string query = "SELECT ProfilePhoto FROM LS_StudentProfile WHERE UserId = @PID";
                         SqlCommand cmd = new SqlCommand(query, conn);
                         cmd.Parameters.AddWithValue("@PID", Session["ProfileId"]);
                         conn.Open();
                         object result = cmd.ExecuteScalar();
 
-                        if (result != null && result != DBNull.Value)
+                        if (result != null && result != DBNull.Value && !string.IsNullOrWhiteSpace(result.ToString()))
                         {
-                            byte[] bytes = (byte[])result;
-                            string base64String = Convert.ToBase64String(bytes);
-                            // Ensure you are assigning to ProfileImage
-                            ProfileImage.ImageUrl = "data:image/jpeg;base64," + base64String;
+                            string photoPath = result.ToString();
+                            ProfileImage.ImageUrl = ResolveUrl(photoPath);
+                        }
+                        else
+                        {
+                            // Default image when database path is NULL or empty
+                            ProfileImage.ImageUrl = ResolveUrl("~/images/default-avatar.png");
                         }
                     }
                 }
