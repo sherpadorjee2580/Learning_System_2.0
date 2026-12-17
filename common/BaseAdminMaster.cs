@@ -4,11 +4,8 @@ using System.Web.UI.WebControls;
 
 namespace Learning_System.Common
 {
-    // Any dynamically-loaded section control (StaffManageControl, StudentManageControl,
-    // SubjectManageControl, etc.) implements this so LoadSection() knows to trigger its
-    // initial data load right after adding it to the tree. IsPostBack can't be trusted
-    // for this — the sidebar click itself is a postback, so a control that just got
-    // created still sees IsPostBack == true.
+    // Any dynamically-loaded section control implements this so LoadSection() knows to
+    // trigger its initial data load right after adding it to the tree.
     public interface IDynamicSection
     {
         void LoadInitialData();
@@ -22,8 +19,6 @@ namespace Learning_System.Common
 
         private string SessionKey => "ActiveSection_" + GetType().Name;
 
-        // Lets concrete masters check for saved state without duplicating
-        // the SessionKey string themselves.
         protected bool HasActiveSection => Session[SessionKey] != null;
 
         private const string DynamicControlId = "dynamicSection";
@@ -37,14 +32,12 @@ namespace Learning_System.Common
             DynamicPlaceHolder.Controls.Add(ctrl);
             ActivePage = sectionKey;
 
-            // Fresh load (user just clicked the nav link) — tell the control to
-            // fetch its data now, since its own Page_Load can't tell the difference
-            // between "I'm new" and "this request happens to be a postback."
+            // Fresh load (user just clicked the nav link) — fetch data now.
             if (ctrl is IDynamicSection section)
                 section.LoadInitialData();
         }
 
-        // Call from Page_Load on every postback so the dynamically loaded
+        // Call from Page_Init on every postback so the dynamically loaded
         // control gets re-added to the tree before ViewState is processed.
         protected bool RestoreSection()
         {
@@ -55,13 +48,18 @@ namespace Learning_System.Common
                 ctrl.ID = DynamicControlId; // must match the ID used when first loaded
                 DynamicPlaceHolder.Controls.Add(ctrl);
                 ActivePage = saved.Item1;
-
-                // Deliberately NOT calling LoadInitialData() here — this is a plain
-                // postback of an already-loaded section (e.g. GridView paging), so
-                // the control's state should come back via ViewState, not a re-fetch.
                 return true;
             }
             return false;
+        }
+
+        // Forget the saved section. Call on a normal (non-postback) page load so that a
+        // later postback on that page (e.g. uploading notes) doesn't re-open an old section.
+        protected void ClearSection()
+        {
+            Session.Remove(SessionKey);
+            DynamicPlaceHolder.Controls.Clear();
+            ActivePage = "";
         }
 
         protected string GetNavClass(string key)

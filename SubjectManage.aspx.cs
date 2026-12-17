@@ -50,7 +50,7 @@ namespace Learning_System
             // in-code SubjectMap whitelist, not from a table.
             Dictionary<string, string> deptNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             using (SqlConnection con = new SqlConnection(constr))
-            using (SqlCommand cmd = new SqlCommand("SELECT DepartmentCode, DepartmentName FROM Department", con))
+            using (SqlCommand cmd = new SqlCommand("SELECT ProgramCode AS DepartmentCode, MIN(ProgramName) AS DepartmentName FROM dbo.Programs WHERE ProgramCode IS NOT NULL GROUP BY ProgramCode", con))
             {
                 con.Open();
                 using (SqlDataReader rdr = cmd.ExecuteReader())
@@ -65,9 +65,9 @@ namespace Learning_System
             var groups = SubjectMap.Subjects
                 .Select(kvp => new
                 {
-                    Code = kvp.Key,
+                    Code = string.IsNullOrEmpty(kvp.Value.SubjectCode) ? "no code" : kvp.Value.SubjectCode,
                     kvp.Value.Title,
-                    kvp.Value.Table,
+                    Table = kvp.Value.Credits.HasValue ? kvp.Value.Credits + " cr" : "- cr",
                     kvp.Value.DepartmentCode,
                     kvp.Value.Semester
                 })

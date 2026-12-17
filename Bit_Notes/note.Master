@@ -1,4 +1,5 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Bit_Notes.note" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Bit_Notes.note" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
@@ -402,111 +403,8 @@
         <div class="d-flex">
             <div id="sidebar">
                 <ul>
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'first')">
-                            <span class="submenu-toggle"><span class="sem-badge">1</span><span class="sem-name">First Sem</span> <i class="fas fa-caret-down first"></i></span>
-                        </a>
-                        <div id="first-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BE">Business English</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=PIT">Principle of Information Technology </a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=ICP">Introduction to C++ Programming</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=Math">Computer Related Mathematics and Statistics</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BCA">Basic Computer Architecture</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'second')">
-                            <span class="submenu-toggle"><span class="sem-badge">2</span><span class="sem-name">Second Sem</span> <i class="fas fa-caret-down second"></i></span>
-                        </a>
-                        <div id="second-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=HCI">Human Computer Interaction</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=DM">Discrete Mathematics</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=DCN">Data Communication and Networks</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=OOP">Object Oriented Programming</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=OS">Operating System</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'third')">
-                            <span class="submenu-toggle"><span class="sem-badge">3</span><span class="sem-name">Third Sem</span> <i class="fas fa-caret-down third"></i></span>
-                        </a>
-                        <div id="third-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=DELD">Digital Electronics and Logic Design</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=DSA">Data Structure &amp; Algorithm</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=IM">Industrial Management</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=WT">Web Technology</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=LA">Linux Administration</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=DMS">Database Management System</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fourth')">
-                            <span class="submenu-toggle"><span class="sem-badge">4</span><span class="sem-name">Fourth Sem</span> <i class="fas fa-caret-down fourth"></i></span>
-                        </a>
-                        <div id="fourth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=VP">Visual Programming</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=SAD">System Analysis &amp; Design</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_OB">Organizational Behavior</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=ISS">Information System Security</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=CMS">CMS based E Commerce</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=AI">Artifical Intelligence</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fifth')">
-                            <span class="submenu-toggle"><span class="sem-badge">5</span><span class="sem-name">Fifth Sem</span> <i class="fas fa-caret-down fifth"></i></span>
-                        </a>
-                        <div id="fifth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_LHR">Leadership and Human Relations</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_SE">Software Engineering</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_CRPT">Cryptography</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_MMS">Multimedia System</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_CSLPA">Cyber Security Law &amp; Policy</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'sixth')">
-                            <span class="submenu-toggle"><span class="sem-badge">6</span><span class="sem-name">Sixth Sem</span> <i class="fas fa-caret-down sixth"></i></span>
-                        </a>
-                        <div id="sixth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_VEP">Value &amp; Ethics in Profession</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_MADF">Mobile App Development With Flutter</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_RM">Research Methodology</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_SPM">Software Project Management</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'seventh')">
-                            <span class="submenu-toggle"><span class="sem-badge">7</span><span class="sem-name">Seventh Sem</span> <i class="fas fa-caret-down seventh"></i></span>
-                        </a>
-                        <div id="seventh-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_SSA">System Software and Administration</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_MIS">Management Information System</a></li>
-                                <li><a href="/Bit_Notes/course_content.aspx?code=BIT_CC">Cloud Computing</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-
+                    <%-- Semesters and subjects come from dbo.Subject (links: course_content.aspx?id=SubjectId) --%>
+                    <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="BIT" NotesFolder="Bit_Notes" />
                 </ul>
             </div>
 

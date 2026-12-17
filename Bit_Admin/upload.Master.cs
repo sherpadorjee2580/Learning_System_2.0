@@ -24,6 +24,7 @@ namespace Learning_System.Bit_Admin
             //{ "NoticeManage", "~/NoticeManageControl.ascx" },
             //{ "AppointUser", "~/administrator/AppointUserControl.ascx" },
             { "ApproveStudents", "~/ApproveStudents.ascx" },
+            { "SubjectManage",   "~/SubjectManage.ascx" },   // add / rename / hide subjects
 
         };
 
@@ -60,10 +61,12 @@ namespace Learning_System.Bit_Admin
                 ////lnkDeptSettings.CssClass = GetNavClass("DeptSettings");
                 //lnkNoticeManage.CssClass = GetNavClass("NoticeManage");
                 lnkApproveStudents.CssClass = GetNavClass("ApproveStudents");
+                lnkManageSubjects.CssClass = GetNavClass("SubjectManage");
             }
 
             if (!IsPostBack)
             {
+                ClearSection();
                 pnlStaticContent.Visible = true;
                 pnlDynamicContent.Visible = false;
             }

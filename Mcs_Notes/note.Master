@@ -1,4 +1,5 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Mcs_Notes.note" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Mcs_Notes.note" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
@@ -366,59 +367,8 @@
         <div class="d-flex">
             <div id="sidebar">
                 <ul>
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'first')">
-                            <span class="submenu-toggle"><span class="sem-badge">1</span><span class="sem-name">First Sem</span> <i class="fas fa-caret-down first"></i></span>
-                        </a>
-                        <div id="first-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_OOP">OOP</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_AC">Algorithms And Complexity</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_HPN">High Performance Network</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_IPWD">Internet Programming and Web Design</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'second')">
-                            <span class="submenu-toggle"><span class="sem-badge">2</span><span class="sem-name">Second Sem</span> <i class="fas fa-caret-down second"></i></span>
-                        </a>
-                        <div id="second-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_TS">Telecommunication Systems</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_IS">Information Security</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_AJ">Advanced Java</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_AI">Artificial Intelligence</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'third')">
-                            <span class="submenu-toggle"><span class="sem-badge">3</span><span class="sem-name">Third Sem</span> <i class="fas fa-caret-down third"></i></span>
-                        </a>
-                        <div id="third-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_ADB">Advanced Database</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_RM">Research Methodology</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_CC">Cloud Computing</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_AAIES">Advanced AI With Expert System</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fourth')">
-                            <span class="submenu-toggle"><span class="sem-badge">4</span><span class="sem-name">Fourth Sem</span> <i class="fas fa-caret-down fourth"></i></span>
-                        </a>
-                        <div id="fourth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_PP">Project Paper</a></li>
-                                <li><a href="/Mcs_Notes/course_content.aspx?code=MCS_SEIIT">Seminar in Emerging Issues in IT</a></li>
-                            </ul>
-                        </div>
-                    </li>
+                    <%-- Semesters and subjects come from dbo.Subject (links: course_content.aspx?id=SubjectId) --%>
+                    <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="MCS" NotesFolder="Mcs_Notes" />
                 </ul>
             </div>
 

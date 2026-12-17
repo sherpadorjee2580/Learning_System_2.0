@@ -1,11 +1,12 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="upload.master.cs" Inherits="Learning_System.Bcs_Admin.upload" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
 <head runat="server">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <link rel="stylesheet" href="~/styles/AdminStyles.css" />
+     <link rel="stylesheet" href="~/styles/AdminStyles.css" />
   <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
@@ -81,6 +82,7 @@
     .bit-brand-text strong { display: block; font-weight: 800; font-size: 14.5px; letter-spacing: -.2px; }
     .bit-brand-text span { display: block; font-size: 10.5px; color: rgba(255,255,255,.5); }
 
+   
     @keyframes bitpulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
 
     .bit-nav-link {
@@ -227,6 +229,7 @@
 
       #menu-bar { display: block; }
 
+      /* Bigger, more comfortable tap targets on mobile */
       .bit-nav-link { padding: 12px 14px; font-size: 14px; }
       .sem-header { padding: 11px 14px; font-size: 13.5px; }
       .sem-submenu a { padding: 10px 14px 10px 40px; font-size: 13px; }
@@ -267,116 +270,44 @@
           </div>
         </div>
 
+        
+
         <div class="bit-sidebar-scroll">
           <a href="~/Bcs_Admin/dash.aspx" runat="server" class="bit-nav-link"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
 
           <div class="bit-eyebrow">Semesters</div>
 
-          <!-- BCS 1ST SEMESTER -->
-          <div class="sem-item" data-sem="first">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">1</span><span class="sem-name">First Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_ENG" runat="server">English</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_CN" runat="server">Computer Network</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_POP" runat="server">Principle of Programming</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_DMP" runat="server">Discrete Mathematics and Probability</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_CS" runat="server">Computer Systems</a>
-            </div>
-          </div>
-
-          <!-- BCS 2ND SEMESTER -->
-          <div class="sem-item" data-sem="second">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">2</span><span class="sem-name">Second Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_CE" runat="server">Computer Ethics</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_DCN" runat="server">Data Communication &amp; Networking</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_OOP" runat="server">Object Oriented Programming</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_OS" runat="server">Operating Systems</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_CO" runat="server">Computer Organization</a>
-            </div>
-          </div>
-
-          <!-- BCS 3RD SEMESTER -->
-          <div class="sem-item" data-sem="third">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">3</span><span class="sem-name">Third Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_SEF" runat="server">Software Engineering Fundamentals</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_HCI" runat="server">Human Computer Interaction</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_AS" runat="server">Applied Statistics</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_MWSA" runat="server">Microsoft Windows Server Administration</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_CSLPA" runat="server">Cyber Security Legal Issues &amp; Policy Analysis</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BCS_CCNA" runat="server">Cisco Certified Network Associate</a>
-            </div>
-          </div>
-
-          <div class="sem-item" data-sem="fourth">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">4</span><span class="sem-name">Fourth Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=VP" runat="server">Visual Programming</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=SAD" runat="server">System Analysis &amp; Design</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_OB" runat="server">Organizational Behavior</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=ISS" runat="server">Information System Security</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=CMS" runat="server">CMS based E-Commerce</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=AI" runat="server">Artificial Intelligence</a>
-            </div>
-          </div>
-
-          <div class="sem-item" data-sem="fifth">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">5</span><span class="sem-name">Fifth Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_LHR" runat="server">Leadership &amp; Human Relations</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_SE" runat="server">Software Engineering</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_CRPT" runat="server">Cryptography</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_MMS" runat="server">Multimedia System</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_CSLPA" runat="server">Cyber Security Law &amp; Policy</a>
-            </div>
-          </div>
-
-          <div class="sem-item" data-sem="sixth">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">6</span><span class="sem-name">Sixth Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_VEP" runat="server">Value &amp; Ethics in Profession</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_MADF" runat="server">Mobile App Development With Flutter</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_RM" runat="server">Research Methodology</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_SPM" runat="server">Software Project Management</a>
-            </div>
-          </div>
-
-          <div class="sem-item" data-sem="seventh">
-            <div class="sem-header" onclick="bitToggleSem(this)">
-              <span class="sem-badge">7</span><span class="sem-name">Seventh Semester</span>
-              <i class="ti ti-chevron-down sem-chevron"></i>
-            </div>
-            <div class="sem-submenu">
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_SSA" runat="server">System Software Administration</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_MIS" runat="server">Management Information System</a>
-              <a href="~/Bcs_Admin/course_content.aspx?subject=BIT_CC" runat="server">Cloud Computing</a>
-            </div>
-          </div>
+          <%-- Semesters + subjects now come from dbo.Subject, so new subjects appear here automatically --%>
+          <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="BCS" AdminFolder="Bcs_Admin" />
 
           <% if (IsDepartmentAdmin) { %>
           <div class="bit-eyebrow">Quick Actions</div>
             <asp:LinkButton ID="lnkApproveStudents" runat="server" CommandArgument="ApproveStudents" OnClick="NavLink_Click" CssClass="nav-link"> <i class="ti ti-user-check"></i> Approve Students</asp:LinkButton>
-            <a href='<%= ResolveUrl("~/NoticeManage.aspx") %>' class='<%= GetNavClass("NoticeManage") %>'><i class="ti ti-history"></i>Notice Manage</a>
-            <a href='<%= ResolveUrl("~/administrator/AppointUser.aspx") %>' class='<%= GetNavClass("AppointUser") %>'><i class="ti ti-history"></i>Appoint User</a>
+            <asp:LinkButton ID="lnkManageSubjects" runat="server" CommandArgument="SubjectManage" OnClick="NavLink_Click" CssClass="nav-link"> <i class="ti ti-book-2"></i> Manage Subjects</asp:LinkButton>
+                                <a href='<%= ResolveUrl("~/NoticeManage.aspx") %>' class='<%= GetNavClass("NoticeManage") %>'><i class="ti ti-history"></i>Notice Manage</a>
+                    <a href='<%= ResolveUrl("~/administrator/AppointUser.aspx") %>' class='<%= GetNavClass("AppointUser") %>'><i class="ti ti-history"></i>Appoint User</a>
+
+         <%-- <asp:LinkButton ID="lnkAppointUser" runat="server" CssClass="bit-nav-link"
+     CommandArgument="AppointUser" OnClick="NavLink_Click">
+     <i class="ti ti-user-cog"></i> Appoint User
+ </asp:LinkButton>--%>
+     <%--     <a href="~/Bcs_Admin/RegisterStudent.aspx" runat="server" class="bit-nav-link"><i class="ti ti-users-plus"></i> Register Student</a>--%>
+
+          <%--<asp:LinkButton ID="lnkStaffManage" runat="server" CssClass="bit-nav-link"
+              CommandArgument="StaffManage" OnClick="NavLink_Click">
+              <i class="ti ti-user-cog"></i> Manage Staff
+          </asp:LinkButton>--%>
+
+           <%--  <asp:LinkButton ID="lnkNoticeManage" runat="server" CssClass="bit-nav-link"
+        CommandArgument="NoticeManage" OnClick="NavLink_Click">
+        <i class="ti ti-user-cog"></i> Manage Notice
+    </asp:LinkButton>--%>
+<%--          <a href="~/Bcs_Admin/Reports.aspx" runat="server" class="bit-nav-link"><i class="ti ti-chart-bar"></i> Reports</a>--%>
+
+      <%--    <asp:LinkButton ID="lnkDeptSettings" runat="server" CssClass="bit-nav-link"
+              CommandArgument="DeptSettings" OnClick="NavLink_Click">
+              <i class="ti ti-settings"></i> Department Settings
+          </asp:LinkButton>--%>
           <% } %>
         </div>
 
@@ -419,231 +350,8 @@
 
     </div>
 
-    <script>
-function bitToggleSem(headerEl) {
-    var item = headerEl.parentElement;
-    var isOpen = item.classList.contains('open');
-
-    document.querySelectorAll('.sem-item').forEach(function (el) {
-        el.classList.remove('open');
-        var h = el.querySelector('.sem-header');
-        if (h) h.classList.remove('active');
-    });
-
-    if (!isOpen) {
-        item.classList.add('open');
-        headerEl.classList.add('active');
-        sessionStorage.setItem('bitOpenSem', item.getAttribute('data-sem'));
-    } else {
-        sessionStorage.removeItem('bitOpenSem');
-    }
-}
-
-function setSidebarState(isOpen) {
-    var sidebar = document.getElementById('bitSidebar');
-    var overlay = document.getElementById('bitOverlay');
-    var menuBar = document.getElementById('menu-bar');
-    var icon = document.getElementById('icon');
-
-    if (!sidebar) return;
-
-    sidebar.classList.toggle('open', isOpen);
-    if (overlay) overlay.classList.toggle('show', isOpen);
-    document.body.classList.toggle('bit-no-scroll', isOpen && window.innerWidth <= 900);
-
-    if (menuBar && window.innerWidth <= 900) {
-        menuBar.style.left = isOpen ? '250px' : '10px';
-    }
-    if (icon) {
-        icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-    }
-}
-
-function toggleSidebar() {
-    var sidebar = document.getElementById('bitSidebar');
-    setSidebarState(!(sidebar && sidebar.classList.contains('open')));
-}
-
-function bitOpenSidebar() { setSidebarState(true); }
-function bitCloseSidebar() { setSidebarState(false); }
-
-document.addEventListener('DOMContentLoaded', function () {
-    var links = document.querySelectorAll('.sem-submenu a');
-    var current = (window.location.pathname + window.location.search).toLowerCase();
-    var matchedSemEl = null;
-
-    links.forEach(function (a) {
-        var href = a.getAttribute('href');
-        if (!href) return;
-        try {
-            var full = new URL(href, window.location.origin);
-            var target = (full.pathname + full.search).toLowerCase();
-            if (target === current) {
-                a.classList.add('active-link');
-                matchedSemEl = a.closest('.sem-item');
-            }
-        } catch (e) { /* ignore malformed hrefs */ }
-    });
-
-    if (matchedSemEl) {
-        matchedSemEl.classList.add('open');
-        matchedSemEl.querySelector('.sem-header').classList.add('active');
-    } else {
-        var saved = sessionStorage.getItem('bitOpenSem');
-        if (saved) {
-            var el = document.querySelector('.sem-item[data-sem="' + saved + '"]');
-            if (el) { el.classList.add('open'); el.querySelector('.sem-header').classList.add('active'); }
-        }
-    }
-
-    if (current.indexOf('dash.aspx') !== -1) {
-        var dashLink = document.querySelector('.bit-nav-link');
-        if (dashLink) dashLink.classList.add('active');
-    }
-
-    setSidebarState(false);
-
-    var lastWasMobile = window.innerWidth <= 900;
-    window.addEventListener('resize', function () {
-        var isMobile = window.innerWidth <= 900;
-        if (isMobile !== lastWasMobile) {
-            setSidebarState(false);
-            lastWasMobile = isMobile;
-        }
-    });
-});
-</script>
-    <script>
-        (function () {
-            var body = document.body;
-            var openBtn = document.getElementById('btnOpenSidebar');
-            var closeBtn = document.getElementById('btnCloseSidebar');
-            var backdrop = document.getElementById('sidebarBackdrop');
-
-            function openSidebar() { body.classList.add('c-sidebar-open'); }
-            function closeSidebar() { body.classList.remove('c-sidebar-open'); }
-
-            if (openBtn) openBtn.addEventListener('click', openSidebar);
-            if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-            if (backdrop) backdrop.addEventListener('click', closeSidebar);
-        })();
-    </script>
-   <script>
-       (function () {
-           var toggle = document.getElementById('sidebarUserToggle');
-           if (!toggle) return;
-
-           toggle.addEventListener('click', function (e) {
-               e.stopPropagation();
-               toggle.classList.toggle('open');
-           });
-
-           document.addEventListener('click', function () {
-               toggle.classList.remove('open');
-           });
-
-           var popup = toggle.querySelector('.c-user-popup');
-           if (popup) {
-               popup.addEventListener('click', function (e) { e.stopPropagation(); });
-           }
-       })();
-   </script>
-   <script>
-       (function () {
-           function populateSemesters(selectedClass) {
-               var ddlSem = document.querySelector('[id$="ddlSemester"]');
-               if (!ddlSem) return;
-               ddlSem.innerHTML = '';
-
-               var allOpt = document.createElement('option');
-               allOpt.value = 'ALL';
-               allOpt.innerHTML = 'All Semesters';
-               ddlSem.appendChild(allOpt);
-
-               var limit = (['MCS', 'MBA'].includes(selectedClass)) ? 4 : 8;
-               for (var i = 1; i <= limit; i++) {
-                   var opt = document.createElement('option');
-                   opt.value = i;
-                   opt.innerHTML = 'Semester ' + i;
-                   ddlSem.appendChild(opt);
-               }
-           }
-           window.updateSemesters = populateSemesters;
-
-           function initNoticeManagePanel() {
-               var ddlClass = document.querySelector('[id$="ddlClass"]');
-               var ddlSem = document.querySelector('[id$="ddlSemester"]');
-               if (!ddlClass || !ddlSem) return;
-
-               var hidClass = document.querySelector('[id$="hidPresetClass"]');
-               var hidSem = document.querySelector('[id$="hidPresetSemester"]');
-               var presetClass = hidClass ? hidClass.value : '';
-               var presetSem = hidSem ? hidSem.value : '';
-
-               if (presetClass) {
-                   populateSemesters(presetClass);
-                   if (presetSem) ddlSem.value = presetSem;
-               }
-
-               initDropZone();
-           }
-
-           function initDropZone() {
-               var dropZone = document.getElementById('dropZone');
-               var fileInput = document.querySelector('[id$="fileAttachment"]');
-               var filePreview = document.getElementById('filePreview');
-               var fileNameEl = document.getElementById('fileName');
-               var fileSizeEl = document.getElementById('fileSize');
-               var btnBrowse = document.getElementById('btnBrowse');
-               var btnClear = document.getElementById('btnClearFile');
-               if (!dropZone || !fileInput || !btnBrowse || !btnClear) return;
-
-               if (dropZone.dataset.wired === '1') return;
-               dropZone.dataset.wired = '1';
-
-               function formatSize(bytes) {
-                   if (bytes < 1024) return bytes + ' B';
-                   if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-                   return (bytes / 1048576).toFixed(2) + ' MB';
-               }
-               function showFile(file) {
-                   if (fileNameEl) fileNameEl.textContent = file.name;
-                   if (fileSizeEl) fileSizeEl.textContent = formatSize(file.size);
-                   if (filePreview) filePreview.classList.add('visible');
-                   dropZone.classList.add('has-file');
-                   dropZone.classList.remove('dragover');
-               }
-               function clearFile() {
-                   fileInput.value = '';
-                   if (filePreview) filePreview.classList.remove('visible');
-                   dropZone.classList.remove('has-file');
-                   if (fileNameEl) fileNameEl.textContent = '';
-                   if (fileSizeEl) fileSizeEl.textContent = '';
-               }
-
-               btnBrowse.addEventListener('click', function (e) { e.stopPropagation(); fileInput.click(); });
-               dropZone.addEventListener('click', function (e) { if (e.target !== btnBrowse && e.target !== btnClear) fileInput.click(); });
-               fileInput.addEventListener('change', function () { if (this.files && this.files[0]) showFile(this.files[0]); });
-               btnClear.addEventListener('click', function (e) { e.stopPropagation(); clearFile(); });
-               dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('dragover'); });
-               dropZone.addEventListener('dragleave', function (e) { if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('dragover'); });
-               dropZone.addEventListener('drop', function (e) {
-                   e.preventDefault(); dropZone.classList.remove('dragover');
-                   var files = e.dataTransfer.files;
-                   if (files && files[0]) {
-                       try { var dt = new DataTransfer(); dt.items.add(files[0]); fileInput.files = dt.files; } catch (err) { }
-                       showFile(files[0]);
-                   }
-               });
-           }
-
-           document.addEventListener('DOMContentLoaded', initNoticeManagePanel);
-
-           if (window.Sys && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-               Sys.WebForms.PageRequestManager.getInstance().add_endRequest(initNoticeManagePanel);
-           }
-       })();
-   </script>
+    <%-- Sidebar + Notice form script: one shared file for all department masters --%>
+    <script src="<%= ResolveUrl("~/Scripts/admin-sidebar.js") %>"></script>
   </form>
 </body>
 </html>

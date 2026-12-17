@@ -13,9 +13,9 @@ namespace Learning_System
         {
             return session["ProfileId"] != null;
         }
+
         // True if the logged-in user is a DepartmentAdmin (full roster control) rather than
-        // Staff (student-only control). Use this to conditionally render/guard the
-        // "Remove Staff" actions on the shared dashboard.
+        // Staff (student-only control).
         public static bool IsDepartmentAdmin(HttpSessionState session)
         {
             return GetAccessLevel(session) == "DepartmentAdmin";
@@ -43,6 +43,7 @@ namespace Learning_System
             return session["DepartmentCode"] as string;
         }
 
+        // Session["ProfileId"] holds Users.UserId (set in login.aspx.cs)
         public static int GetProfileId(HttpSessionState session)
         {
             return Convert.ToInt32(session["ProfileId"]);
@@ -88,22 +89,22 @@ namespace Learning_System
             return myDepartmentId.HasValue && myDepartmentId.Value == targetDepartmentId;
         }
 
-        // NEW — live check against UserProfile.IsActive, the same column login.aspx.cs
-        // gates sign-in on. Session values are set once at login time and never
-        // refreshed, so without this, deactivating someone mid-session has no effect
-        // until they log out or their session expires on its own.
+        // Live check against Users.IsActive — the same table and column login.aspx.cs
+        // signs in with (Session["ProfileId"] = Users.UserId).
+        // Session values are set once at login, so without this, deactivating someone
+        // mid-session has no effect until they log out or their session expires.
         private static bool IsUserCurrentlyActive(int profileId)
         {
             string connString = ConfigurationManager.ConnectionStrings["conn"].ConnectionString;
 
             using (SqlConnection con = new SqlConnection(connString))
-            using (SqlCommand cmd = new SqlCommand("SELECT IsActive FROM UserProfile WHERE ProfileId = @Id", con))
+            using (SqlCommand cmd = new SqlCommand("SELECT IsActive FROM Users WHERE UserId = @Id", con))
             {
                 cmd.Parameters.AddWithValue("@Id", profileId);
                 con.Open();
                 object result = cmd.ExecuteScalar();
 
-                // If the profile no longer exists at all, treat that the same as inactive.
+                // If the user no longer exists at all, treat that the same as inactive.
                 if (result == null || result == DBNull.Value)
                     return false;
 
@@ -112,8 +113,7 @@ namespace Learning_System
         }
 
         // Normalizes any DB casing ("BIT", "bit", "Bit") into the "Bit_Admin" folder-name
-        // convention used across the site. Centralized here so login.aspx.cs and any other
-        // caller (e.g. AppointUser.aspx.cs) never risk falling out of sync with each other.
+        // convention used across the site.
         public static string GetDepartmentAdminFolder(HttpSessionState session)
         {
             string code = GetDepartmentCode(session);

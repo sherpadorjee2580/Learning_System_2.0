@@ -1,29 +1,39 @@
-﻿using System;
+﻿<%@ WebHandler Language="C#" Class="Learning_System.Bba_Notes.SyllabusViewer" %>
+
+using System;
 using System.Web;
 
 namespace Learning_System.Bba_Notes
 {
-    public class  SyllabusViewer : IHttpHandler
+    // Shows a subject's syllabus PDF in the browser. URL: SyllabusViewer.ashx?id=42
+    public class SyllabusViewer : IHttpHandler
     {
-        /// <summary>
-        /// You will need to configure this handler in the Web.config file of your 
-        /// web and register it with IIS before being able to use it. For more information
-        /// see the following link: https://go.microsoft.com/?linkid=8101007
-        /// </summary>
-        #region IHttpHandler Members
-
         public bool IsReusable
         {
-            // Return false in case your Managed Handler cannot be reused for another request.
-            // Usually this would be false in case you have some state information preserved per request.
-            get { return true; } 
+            get { return true; }
         }
 
         public void ProcessRequest(HttpContext context)
         {
-            //write your handler implementation here.
-        }
+            SubjectMap.SubjectInfo subject;
+            if (!SubjectMap.TryGet(context.Request.QueryString["id"], "BBA", out subject))
+            {
+                context.Response.StatusCode = 404;
+                return;
+            }
 
-        #endregion
+            StoredFile file = SubjectData.GetSyllabusFile(subject.Id);
+            if (file == null)
+            {
+                context.Response.StatusCode = 404;
+                context.Response.Write("No syllabus uploaded yet for this subject.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(file.ContentType))
+                file.ContentType = "application/pdf";
+
+            SubjectData.SendFile(context.Response, file, true);
+        }
     }
 }

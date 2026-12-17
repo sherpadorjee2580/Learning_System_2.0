@@ -1,8 +1,6 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;
-using System.Web;
 using System.Web.UI.WebControls;
 
 namespace Learning_System
@@ -11,68 +9,43 @@ namespace Learning_System
     {
         protected string constr = ConfigurationManager.ConnectionStrings["conn"].ConnectionString;
 
-        protected string TableName { get; set; } = "";
+        // Subject shown on the student notes page (dbo.Subject.SubjectId). 0 = none.
+        protected int SubjectId { get; set; }
 
+        // Fills the notes grid and the past-papers grid from dbo.SubjectNote.
         protected void BindData(GridView gvNotes, GridView gvPapers)
         {
-            if (string.IsNullOrEmpty(TableName)) return;
+            if (SubjectId <= 0) return;
 
-            using (SqlConnection con = new SqlConnection(constr))
-            {
-                string query = $"SELECT Id, Name, Topic, FileCategory, FileType FROM {TableName}";
-                SqlDataAdapter sda = new SqlDataAdapter(query, con);
-                DataTable dt = new DataTable();
-                sda.Fill(dt);
+            DataTable dt = SubjectData.GetNotes(SubjectId);
 
-                DataView dvNotes = new DataView(dt);
-                dvNotes.RowFilter = "FileCategory <> 'Past Year Question'";
-                gvNotes.DataSource = dvNotes;
-                gvNotes.DataBind();
+            DataView dvNotes = new DataView(dt);
+            dvNotes.RowFilter = "FileCategory IS NULL OR FileCategory <> 'Past Year Question'";
+            gvNotes.DataSource = dvNotes;
+            gvNotes.DataBind();
 
-                DataView dvPapers = new DataView(dt);
-                dvPapers.RowFilter = "FileCategory = 'Past Year Question'";
-                gvPapers.DataSource = dvPapers;
-                gvPapers.DataBind();
-            }
+            DataView dvPapers = new DataView(dt);
+            dvPapers.RowFilter = "FileCategory = 'Past Year Question'";
+            gvPapers.DataSource = dvPapers;
+            gvPapers.DataBind();
         }
 
+        // Download button in the notes grids (CommandArgument = note id).
         protected void DownloadFile(object sender, EventArgs e)
         {
-            try
-            {
-                int id = int.Parse((sender as LinkButton).CommandArgument);
-                using (SqlConnection con = new SqlConnection(constr))
-                {
-                    string sql = $"SELECT Name, Data, ContentType FROM {TableName} WHERE Id = @Id";
-                    using (SqlCommand cmd = new SqlCommand(sql, con))
-                    {
-                        cmd.Parameters.AddWithValue("@Id", id);
-                        con.Open();
+            int noteId;
+            var button = sender as LinkButton;
+            if (SubjectId <= 0 || button == null || !int.TryParse(button.CommandArgument, out noteId))
+                return;
 
-                        using (SqlDataReader sdr = cmd.ExecuteReader())
-                        {
-                            if (sdr.Read())
-                            {
-                                byte[] fileData = (byte[])sdr["Data"];
-                                string fileName = sdr["Name"].ToString();
-                                string contentType = sdr["ContentType"].ToString();
-
-                                Response.Clear();
-                                Response.Buffer = true;
-                                Response.ContentType = contentType;
-                                Response.AppendHeader("Content-Disposition", "attachment; filename=" + fileName);
-                                Response.BinaryWrite(fileData);
-                                Response.Flush();
-                                HttpContext.Current.ApplicationInstance.CompleteRequest();
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
+            StoredFile file = SubjectData.GetNoteFile(SubjectId, noteId);
+            if (file == null)
             {
-                Response.Write("Error: " + ex.Message);
+                Response.StatusCode = 404;
+                return;
             }
+
+            SubjectData.SendFile(Response, file, false);
         }
 
         protected void btnBackToDash_Click(object sender, EventArgs e)

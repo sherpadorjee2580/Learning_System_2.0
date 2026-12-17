@@ -1,4 +1,5 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Mba_Notes.note" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Mba_Notes.note" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
@@ -379,70 +380,8 @@
         <div class="d-flex">
             <div id="sidebar">
                 <ul>
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'first')">
-                            <span class="sem-badge">1</span>
-                            <span class="submenu-toggle"><span class="sem-name">First Sem</span> <i class="fas fa-caret-down first"></i></span>
-                        </a>
-                        <div id="first-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=ACC">Business Accounting &amp; Finance</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=ECO">Business Economics</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=HRM">Human Resource Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=MC">Managerial Communications</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=BEA">Business Environment Analysis</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'second')">
-                            <span class="sem-badge">2</span>
-                            <span class="submenu-toggle"><span class="sem-name">Second Sem</span> <i class="fas fa-caret-down second"></i></span>
-                        </a>
-                        <div id="second-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=RM">Research Methodology</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=OM">Operation Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=MM">Marketing Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=OB">Organizational Behavior</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'third')">
-                            <span class="sem-badge">3</span>
-                            <span class="submenu-toggle"><span class="sem-name">Third Sem</span> <i class="fas fa-caret-down third"></i></span>
-                        </a>
-                        <div id="third-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=SM">Strategic Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=FM">Financial Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=EM">Entrepreneurship Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=SPM">Sales &amp; Promotions Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=IB">International Business</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=HRD">Human Resource Development &amp; Leadership</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fourth')">
-                            <span class="sem-badge">4</span>
-                            <span class="submenu-toggle"><span class="sem-name">Fourth Sem</span> <i class="fas fa-caret-down fourth"></i></span>
-                        </a>
-                        <div id="fourth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=BI">Banking &amp; Insurance</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=CRM">Customer Relationship Management</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=CMN">Conflict Management &amp; Negotiation Skills</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=MOD">Management of Data</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=BEG">Business Ethics &amp; Governance</a></li>
-                                <li><a href="/Mba_Notes/course_content.aspx?code=GRP">Graduate Research Project Paper</a></li>
-                            </ul>
-                        </div>
-                    </li>
+                    <%-- Semesters and subjects come from dbo.Subject (links: course_content.aspx?id=SubjectId) --%>
+                    <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="MBA" NotesFolder="Mba_Notes" />
                 </ul>
             </div>
 

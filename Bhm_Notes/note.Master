@@ -1,4 +1,5 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Bhm_Notes.note" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Bhm_Notes.note" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
@@ -366,122 +367,8 @@
         <div class="d-flex">
             <div id="sidebar">
                 <ul>
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'first')">
-                            <span class="submenu-toggle"><span class="sem-badge">1</span><span class="sem-name">First Sem</span> <i class="fas fa-caret-down first"></i></span>
-                        </a>
-                        <div id="first-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_FM">Fundamentals of Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_FOK">Fundamentals of Kitchen</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_ENG_1">English I</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_IHTM">Introduction to Hospitality & Tourism</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_FBM">Food & Beverage Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_FOM">Front Office Management</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'second')">
-                            <span class="submenu-toggle"><span class="sem-badge">2</span><span class="sem-name">Second Sem</span> <i class="fas fa-caret-down second"></i></span>
-                        </a>
-                        <div id="second-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HKM">Housekeeping Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HA">Hospitality Accounting</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HHRM">Hospitality HR Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_ENG_2">English II</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HF">Hotel French</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_FPO">Food Production Operation</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'third')">
-                            <span class="submenu-toggle"><span class="sem-badge">3</span><span class="sem-name">Third Sem</span> <i class="fas fa-caret-down third"></i></span>
-                        </a>
-                        <div id="third-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HTD">Hospitality Training & Development</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_TT">Travel and Tour</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HSM">Hospitality Service Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HM">Hospitality Marketing</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HRM">Hospitality Revenue Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_CSIH">Customer Service in Hospitality</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fourth')">
-                            <span class="submenu-toggle"><span class="sem-badge">4</span><span class="sem-name">Fourth Sem</span> <i class="fas fa-caret-down fourth"></i></span>
-                        </a>
-                        <div id="fourth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_FCM">Food & Catering Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_IE">Introduction to Economics</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_OB">Organizational Behavior</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_ENT">Entrepreneurship</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_RBO">Restaurant Business Operation</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HSMK">Hospitality Service Marketing</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fifth')">
-                            <span class="submenu-toggle"><span class="sem-badge">5</span><span class="sem-name">Fifth Sem</span> <i class="fas fa-caret-down fifth"></i></span>
-                        </a>
-                        <div id="fifth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_STAT">Statistics</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_RM">Revenue Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_PCC">Purchasing & Cost Control</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_PR">Public Relations</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HTD2">Hospitality Training & Development II</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_LAW">Hospitality Law</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'sixth')">
-                            <span class="submenu-toggle"><span class="sem-badge">6</span><span class="sem-name">Sixth Sem</span> <i class="fas fa-caret-down sixth"></i></span>
-                        </a>
-                        <div id="sixth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_HMNT">Hotel Maintenance</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_EVM">Event Management</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_TBS">Tourist Behavioral Science</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_RMETH">Research Methodology</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'seventh')">
-                            <span class="submenu-toggle"><span class="sem-badge">7</span><span class="sem-name">Seventh Sem</span> <i class="fas fa-caret-down seventh"></i></span>
-                        </a>
-                        <div id="seventh-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_IT1">Industrial Training I</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'eighth')">
-                            <span class="submenu-toggle"><span class="sem-badge">8</span><span class="sem-name">Eighth Sem</span> <i class="fas fa-caret-down eighth"></i></span>
-                        </a>
-                        <div id="eighth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_IT2">Industrial Training II</a></li>
-                                <li><a href="/Bhm_Notes/course_content.aspx?code=BHM_IREP">Internship Report</a></li>
-                            </ul>
-                        </div>
-                    </li>
+                    <%-- Semesters and subjects come from dbo.Subject (links: course_content.aspx?id=SubjectId) --%>
+                    <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="BHM" NotesFolder="Bhm_Notes" />
                 </ul>
             </div>
 

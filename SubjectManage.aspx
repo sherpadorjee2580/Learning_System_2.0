@@ -197,7 +197,7 @@
                 <div class="c-topbar c-fade-up">
                     <div>
                         <h1>Subjects</h1>
-                        <p>Read-only view, sourced from SubjectMap.cs and grouped by department and semester.</p>
+                        <p>Read-only view of dbo.Subject, grouped by department and semester.</p>
                     </div>
                     <div>
                         <a href="super_admin.aspx" class="c-btn-ghost"><i class="ti ti-arrow-left"></i> Back to Dashboard</a>
@@ -206,7 +206,7 @@
 
                 <div class="c-note c-fade-up">
                     <i class="ti ti-info-circle"></i>
-                    <div>Subjects are defined in code (<strong>SubjectMap.cs</strong>), not in a database table, so this page is read-only. Adding, renaming, or removing a subject means editing that file — and usually creating a matching content table — then redeploying.</div>
+                    <div>To add or edit subjects use <strong>Manage Subjects</strong> in an admin portal.</div>
                 </div>
 
                 <asp:Repeater ID="rptDepartments" runat="server">
@@ -234,8 +234,8 @@
                                             <asp:Repeater ID="rptSubjects" runat="server" DataSource='<%# Eval("Subjects") %>'>
                                                 <ItemTemplate>
                                                     <div class="c-subject-chip">
-                                                        <span class="c-subject-title"><%# Eval("Title") %></span>
-                                                        <span class="c-subject-meta"><%# Eval("Code") %> &middot; <%# Eval("Table") %></span>
+                                                        <span class="c-subject-title"><%#: Eval("Title") %></span>
+                                                        <span class="c-subject-meta"><%#: Eval("Code") %> &middot; <%#: Eval("Table") %></span>
                                                     </div>
                                                 </ItemTemplate>
                                             </asp:Repeater>

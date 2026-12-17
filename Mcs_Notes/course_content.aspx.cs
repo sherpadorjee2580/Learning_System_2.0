@@ -1,58 +1,48 @@
-using System;
-using System.Configuration;
-using System.Data;
-using System.Data.SqlClient;
+﻿using System;
 
 namespace Learning_System.Mcs_Notes
 {
     public partial class course_content : BasePage
     {
+        private const string Department = "MCS";
+
         protected void Page_Load(object sender, EventArgs e)
         {
-            string code = Request.QueryString["code"];
-            if (string.IsNullOrEmpty(code) || !SubjectMap.Subjects.TryGetValue(code, out SubjectMap.SubjectInfo subject))
+            // URL: course_content.aspx?id=42  (42 = SubjectId)
+            SubjectMap.SubjectInfo subject;
+            if (!SubjectMap.TryGet(Request.QueryString["id"], Department, out subject))
             {
                 Response.Redirect("~/Mcs_Notes/dash.aspx");
                 return;
             }
 
-            TableName = subject.Table;
-
+            Title = subject.Title + " - MCS Notes";
             bool hasAccess = CheckAccess(subject);
+
+            // Files can only be listed / downloaded when the student has access.
+            SubjectId = hasAccess ? subject.Id : 0;
 
             if (Session["ProfileId"] == null)
             {
-                // Not logged in at all
+                // Not logged in
                 MaterialsPanel.Visible = false;
                 pnlDeptDenied.Visible = false;
                 pnlLoginPrompt.Visible = true;
-
                 lnkLogin.NavigateUrl = "~/login.aspx?ReturnUrl=" + Server.UrlEncode(Request.Url.PathAndQuery);
             }
             else
             {
-                if (hasAccess)
-                {
-                    MaterialsPanel.Visible = true;
-                    pnlLoginPrompt.Visible = false;
-                    pnlDeptDenied.Visible = false;
-                }
-                else
-                {
-                    MaterialsPanel.Visible = false;
-                    pnlLoginPrompt.Visible = false;
-                    pnlDeptDenied.Visible = true; // covers both dept mismatch AND semester not reached yet
-                }
+                MaterialsPanel.Visible = hasAccess;
+                pnlLoginPrompt.Visible = false;
+                pnlDeptDenied.Visible = !hasAccess;   // other department, or semester not reached yet
             }
 
             if (!IsPostBack)
             {
-                LoadSyllabusInfo(code, subject.Title);
+                LoadSyllabusInfo(subject);
 
                 if (hasAccess)
-                {
                     BindData(GridViewNotes, GridViewPapers);
-                }
             }
         }
 
@@ -63,58 +53,31 @@ namespace Learning_System.Mcs_Notes
                 return false;
 
             string userDeptCode = Session["DepartmentCode"] as string;
-            bool deptMatch = !string.IsNullOrEmpty(userDeptCode)
-                              && !string.IsNullOrEmpty(subject.DepartmentCode)
-                              && string.Equals(userDeptCode, subject.DepartmentCode, StringComparison.OrdinalIgnoreCase);
-
-            if (!deptMatch)
+            if (!string.Equals(userDeptCode, subject.DepartmentCode, StringComparison.OrdinalIgnoreCase))
                 return false;
 
             int userSemester;
-            if (!int.TryParse(Session["Semester"]?.ToString(), out userSemester))
+            if (!int.TryParse(Convert.ToString(Session["Semester"]), out userSemester))
                 return false;
 
-            // subject.Semester <= userSemester means:
-            // 4th semester student can access semester 1, 2, 3, 4 but not 5
+            // a 4th semester student can open semesters 1-4, not 5
             return subject.Semester <= userSemester;
         }
 
-        private void LoadSyllabusInfo(string code, string fallbackTitle)
+        private void LoadSyllabusInfo(SubjectMap.SubjectInfo subject)
         {
-            using (SqlConnection con = new SqlConnection(constr))
-            {
-                string sql = @"SELECT SubjectCode, CreditScore, TotalHours, FileName
-                                FROM Syllabus
-                                WHERE SubjectName = @Code";
-                using (SqlCommand cmd = new SqlCommand(sql, con))
-                {
-                    cmd.Parameters.AddWithValue("@Code", code);
-                    con.Open();
-                    using (SqlDataReader sdr = cmd.ExecuteReader())
-                    {
-                        if (sdr.Read())
-                        {
-                            litTitle.Text = fallbackTitle;
-                            litDisplayCode.Text = sdr["SubjectCode"].ToString();
-                            litCredits.Text = sdr["CreditScore"].ToString();
-                            litHours.Text = sdr["TotalHours"].ToString() + "h";
-                            litSylTitle.Text = sdr["SubjectCode"].ToString() + " Syllabus";
+            litTitle.Text = Server.HtmlEncode(subject.Title);
 
-                            if (sdr["FileName"] != DBNull.Value)
-                            {
-                                hidSylUrl.Value = ResolveUrl("~/Mcs_Notes/SyllabusViewer.ashx?code=" + code);
-                            }
-                        }
-                        else
-                        {
-                            litTitle.Text = fallbackTitle;
-                            litDisplayCode.Text = "-";
-                            litCredits.Text = "-";
-                            litHours.Text = "-";
-                        }
-                    }
-                }
-            }
+            SyllabusDetails syl = SubjectData.GetSyllabus(subject.Id);
+            string code = syl == null || string.IsNullOrEmpty(syl.SubjectCode) ? "-" : syl.SubjectCode;
+
+            litDisplayCode.Text = Server.HtmlEncode(code);
+            litCredits.Text = syl != null && syl.Credits.HasValue ? syl.Credits.Value.ToString() : "-";
+            litHours.Text = syl != null && syl.TotalHours.HasValue ? syl.TotalHours.Value + "h" : "-";
+            litSylTitle.Text = Server.HtmlEncode((code == "-" ? subject.Title : code) + " Syllabus");
+
+            if (syl != null && syl.HasFile)
+                hidSylUrl.Value = ResolveUrl("~/Mcs_Notes/SyllabusViewer.ashx?id=" + subject.Id);
         }
     }
 }

@@ -1,393 +1,359 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="upload.master.cs" Inherits="Learning_System.Mba_Admin.upload" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
 <head runat="server">
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" />
-    <link href="mcsdash.css" rel="stylesheet" />
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <!-- Bootstrap: the older pages in this folder still use form-control / btn classes -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+     <link rel="stylesheet" href="~/styles/AdminStyles.css" />
+  <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
 
-    <style>
-        :root {
-            --primary: #0B1F66;
-            --secondary: #081547;
-            --pink: #FF2D8D;
-            --yellow: #F6B400;
-        }
+  <style>
+    :root {
+      --primary: #0B1F66;
+      --secondary: #081547;
+      --pink: #FF2D8D;
+      --pink-light: rgba(255,45,141,0.08);
+      --gray-bg: #fafbff;
+      --border-color: rgba(11,31,102,0.08);
+      --text-muted: #6b7280;
+      --sidebar-w: 260px;
+    }
 
-        * { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #f4f6fb;
-            margin: 0;
-        }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--gray-bg);
+      margin: 0;
+    }
 
-        /* ══════════════════════════════
-           TOP NAVBAR
-        ══════════════════════════════ */
-        .top-navbar {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%;
-            height: 64px;
-            background: #fff;
-            border-bottom: 1px solid rgba(11,31,102,0.1);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 1.5rem;
-            z-index: 1100;
-        }
+    .bit-shell { display: flex; min-height: 100vh; }
 
-        .top-navbar-logo a { display: flex; align-items: center; }
-        .top-navbar-logo img { width: 9rem; height: 3.5rem; object-fit: contain; }
+    /* ══ SIDEBAR ══ */
+    .bit-sidebar {
+      width: var(--sidebar-w);
+      flex: none;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
 
-        .top-navbar-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #0B1F66;
-            letter-spacing: 0.5px;
-        }
+    .bit-sidebar::after {
+      content: '';
+      position: absolute;
+      bottom: -10px; left: -20px;
+      width: 320px; height: 320px;
+      background: url('../slide/logo2.0.png') no-repeat center/contain;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-        .top-navbar-right { display: flex; align-items: center; gap: 10px; }
+    .bit-sidebar > * { position: relative; z-index: 1; }
 
-        .live-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            color: rgba(11,31,102,0.6);
-            background: rgba(11,31,102,0.05);
-            border: 1px solid rgba(11,31,102,0.1);
-            border-radius: 20px;
-            padding: 5px 12px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
+    .bit-sidebar-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      margin: 0 -14px;
+      padding: 0 14px;
+      -webkit-overflow-scrolling: touch;
+    }
 
-        .live-dot {
-            width: 7px; height: 7px;
-            background: #4ade80;
-            border-radius: 50%;
-            animation: livepulse 1.5s infinite;
-        }
+    .bit-sidebar-scroll::-webkit-scrollbar { width: 4px; }
+    .bit-sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
 
-        @keyframes livepulse {
-            0%,100% { opacity: 1 }
-            50%      { opacity: 0.3 }
-        }
+    .bit-brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 6px 20px;
+    }
 
-        .top-navbar-right .btn-primary {
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            background: #FF2D8D !important;
-            border-color: #FF2D8D !important;
-            border-radius: 8px !important;
-            padding: 6px 16px !important;
-            letter-spacing: 0.5px;
-            transition: opacity .15s;
-        }
-        .top-navbar-right .btn-primary:hover { opacity: 0.88; }
+    .bit-brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 10px; background: #fff; padding: 4px; }
+    .bit-brand-text strong { display: block; font-weight: 800; font-size: 14.5px; letter-spacing: -.2px; }
+    .bit-brand-text span { display: block; font-size: 10.5px; color: rgba(255,255,255,.5); }
 
-        /* ══════════════════════════════
-           MENU NAVBAR
-        ══════════════════════════════ */
-        #menu {
-            position: fixed;
-            top: 64px; left: 0;
-            width: 100%;
-            height: auto;
-            min-height: 52px;
-            background: linear-gradient(90deg, #0B1F66, #1a3499);
-            z-index: 1050;
-            padding: 0 1.5rem;
-            border-bottom: 2px solid #FF2D8D;
-            display: flex;
-            align-items: center;
-        }
+   
+    @keyframes bitpulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
 
-        #menu .navbar-toggler {
-            border: 1px solid rgba(255,255,255,0.3) !important;
-            border-radius: 8px;
-            padding: 5px 10px;
-        }
+    .bit-nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      color: rgba(255,255,255,.75); text-decoration: none;
+      font-weight: 600; font-size: 13px;
+      transition: background .15s, color .15s;
+      margin-bottom: 2px;
+      border: none; background-color: transparent; width: 100%; text-align: left;
+      font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer;
+    }
+    .bit-nav-link i { width: 18px; text-align: center; font-size: 1rem; }
+    .bit-nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .bit-nav-link.active { background: rgba(255,45,141,.16); color: #fff; box-shadow: inset 3px 0 0 var(--pink); }
 
-        #menu .navbar-toggler-icon {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255%2C255%2C255%2C0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-        }
+    .bit-eyebrow {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.6px;
+      color: rgba(255,255,255,.35); text-transform: uppercase;
+      padding: 14px 12px 8px;
+    }
 
-        #menu ul.navbar-nav,
-        #menu .navbar-nav {
-            display: flex; flex-direction: row; flex-wrap: wrap;
-            list-style: none; margin: 0; padding: 0; gap: 2px;
-        }
+    /* Semester accordion */
+    .sem-item { margin-bottom: 1px; }
+    .sem-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 9px; cursor: pointer; user-select: none;
+      color: rgba(255,255,255,.6); font-size: 13px; font-weight: 500;
+      transition: background .15s, color .15s;
+    }
+    .sem-header:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.9); }
+    .sem-header.active { background: rgba(30,58,138,.5); color: #fff; }
+    .sem-badge {
+      width: 19px; height: 19px; border-radius: 6px; background: rgba(255,255,255,.1);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 800; flex: none; color: rgba(255,255,255,.65);
+    }
+    .sem-header.active .sem-badge { background: var(--pink); color: #fff; }
+    .sem-name { flex: 1; }
+    .sem-chevron { font-size: 10.5px; opacity: .45; transition: transform .25s; }
+    .sem-item.open .sem-chevron { transform: rotate(180deg); opacity: 1; color: var(--pink); }
 
-        #menu ul li, #menu .navbar-nav li { position: relative; }
+    .sem-submenu { display: none; padding: 2px 0 6px 0; }
+    .sem-item.open .sem-submenu { display: block; }
 
-        #menu ul li a,
-        #menu .navbar-nav > li > a {
-            display: flex; align-items: center;
-            padding: 14px 16px;
-            font-size: 12.5px; font-weight: 600;
-            color: rgba(255,255,255,0.85) !important;
-            text-decoration: none;
-            letter-spacing: 0.3px;
-            border-radius: 0;
-            transition: color .15s, background .15s;
-            white-space: nowrap;
-        }
+    .sem-submenu a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 12px 7px 38px; margin-bottom: 1px; border-radius: 8px;
+      color: rgba(255,255,255,.5); text-decoration: none; font-size: 12px;
+      transition: color .15s, background .15s;
+    }
+    .sem-submenu a::before {
+      content: ''; width: 4px; height: 4px; border-radius: 50%;
+      background: rgba(255,255,255,.25); flex: none;
+    }
+    .sem-submenu a:hover { color: #fff; background: rgba(255,45,141,.12); }
+    .sem-submenu a:hover::before { background: rgba(255,255,255,.7); }
+    .sem-submenu a.active-link { color: #fff; font-weight: 600; background: rgba(255,45,141,.18); }
+    .sem-submenu a.active-link::before { background: var(--pink); }
 
-        #menu ul li a:hover,
-        #menu .navbar-nav > li > a:hover {
-            color: #fff !important;
-            background: rgba(255,45,141,0.18);
-        }
+    .bit-sidebar-foot { padding-top: 12px; }
 
-        #menu ul li.active > a,
-        #menu ul li a.selected {
-            color: #FF2D8D !important;
-            border-bottom: 2px solid #FF2D8D;
-        }
+    .bit-sidebar-user {
+      display: flex; align-items: center; gap: 10px; padding: 11px;
+      border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 8px;
+    }
+    .bit-sidebar-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), #ff5aa5);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex: none;
+    }
+    .bit-sidebar-user-name { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+    .bit-sidebar-user-role { font-size: 10.5px; color: rgba(255,255,255,.5); }
 
-        #menu ul ul,
-        #menu .dropdown-menu {
-            display: none;
-            position: absolute; top: 100%; left: 0;
-            min-width: 240px;
-            background: #0B1F66;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-top: 2px solid #FF2D8D;
-            border-radius: 0 0 10px 10px;
-            padding: 6px 0;
-            z-index: 9999;
-            list-style: none;
-        }
+    .bit-logout-btn {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; padding: 10px; border-radius: 10px; border: none;
+      background: var(--pink); color: #fff; font-weight: 700; font-size: 12.5px;
+      cursor: pointer; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: opacity .15s;
+    }
+    .bit-logout-btn:hover { opacity: .88; color: #fff; }
 
-        #menu ul li:hover > ul,
-        #menu ul li:focus-within > ul { display: block; }
+    /* ══ CONTENT ══ */
+    .bit-content { flex: 1; min-width: 0; }
 
-        #menu ul ul li a,
-        #menu .dropdown-menu .dropdown-item {
-            padding: 10px 18px !important;
-            font-size: 12.5px !important;
-            font-weight: 500 !important;
-            color: rgba(255,255,255,0.8) !important;
-            background: transparent !important;
-            border-radius: 0 !important;
-            display: block;
-            transition: background .15s, color .15s;
-            white-space: nowrap;
-        }
+    /* ══ FOOTER ══ */
+    .bit-footer {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: rgba(255,255,255,.55);
+      text-align: center; padding: 18px; font-size: 11.5px; letter-spacing: .5px;
+    }
 
-        #menu ul ul li a:hover,
-        #menu .dropdown-menu .dropdown-item:hover {
-            background: #FF2D8D !important;
-            color: #fff !important;
-        }
+    /* ══ MOBILE ══ */
+    .bit-mobile-topbar { display: none; }
 
-        /* ══════════════════════════════
-           CONTENT AREA
-        ══════════════════════════════ */
-        #content {
-            margin-top: 116px;
-            width: 100%;
-            transition: margin-left 0.3s ease;
-        }
+    /* ══ FLOATING MENU TOGGLE (menu-bar) ══ */
+    #menu-bar {
+      display: none;
+      position: fixed;
+      top: 14px;
+      left: 10px;
+      z-index: 1300;
+      transition: left .25s ease;
+    }
+    #menu-bar .btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 10px rgba(11,31,102,.2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    #menu-bar .btn i {
+      font-size: 13px;
+      transition: transform .25s ease;
+    }
 
-        /* ══════════════════════════════
-           SIDEBAR (kept for compatibility)
-        ══════════════════════════════ */
-        #sidebar {
-            position: fixed;
-            top: 116px; left: 0;
-            width: 0; height: 100vh;
-            background-color: #0B1F66;
-            color: #fff;
-            overflow-x: hidden; overflow-y: auto;
-            z-index: 999;
-            transition: width 0.3s ease;
-        }
+    @media (max-width: 900px) {
+      .bit-shell { flex-direction: column; }
+      .bit-sidebar {
+        position: fixed; top: 0; left: -85vw; width: min(280px, 85vw); height: 100vh;
+        z-index: 1200; transition: left .25s ease;
+      }
+      .bit-sidebar.open { left: 0; }
+      .bit-mobile-topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        position: sticky; top: 0; z-index: 1100;
+        background: #fff; border-bottom: 1px solid var(--border-color);
+        padding: 12px 16px;
+      }
+      .bit-mobile-topbar button {
+        border: 1px solid var(--border-color); background: #fff; border-radius: 8px;
+        width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+        color: var(--primary); font-size: 16px; cursor: pointer;
+      }
+      .bit-sidebar-overlay {
+        display: none; position: fixed; inset: 0; background: rgba(8,21,71,.4);
+        z-index: 1150;
+      }
+      .bit-sidebar-overlay.show { display: block; }
 
-        #sidebar a { color: #fff; text-decoration: none; display: block; padding: 0.5rem 1rem; }
-        #sidebar a:hover { background-color: rgba(255,45,141,0.2); }
-        #sidebar ul { padding: 0; list-style: none; margin: 0; }
-        #sidebar ul li { padding: 0; }
-        #sidebar .submenu { display: none; padding-left: 1rem; }
+      #menu-bar { display: block; }
 
-        .sidebar-open #sidebar { width: 30%; }
-        .sidebar-open #content { margin-left: 30%; }
+      /* Bigger, more comfortable tap targets on mobile */
+      .bit-nav-link { padding: 12px 14px; font-size: 14px; }
+      .sem-header { padding: 11px 14px; font-size: 13.5px; }
+      .sem-submenu a { padding: 10px 14px 10px 40px; font-size: 13px; }
+      .bit-sidebar-user { padding: 12px; }
+      .bit-logout-btn { padding: 12px; font-size: 13px; }
+      .bit-content { width: 100%; }
+    }
 
-        .submenu-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        .fas.fa-caret-down { transition: transform 0.3s ease; font-size: 1rem; }
-        .rotate { transform: rotate(180deg); }
+    @media (max-width: 420px) {
+      .bit-brand-text strong { font-size: 13.5px; }
+      .bit-footer { font-size: 10.5px; padding: 14px; }
+    }
 
-        #menu-bar { padding-top: 6rem; position: fixed; left: 1rem; z-index: 1000; }
-
-        /* ══════════════════════════════
-           FOOTER
-        ══════════════════════════════ */
-        .bit-footer {
-            background: linear-gradient(90deg, #0B1F66, #081547);
-            color: rgba(255,255,255,0.6);
-            text-align: center;
-            padding: 20px;
-            font-size: 12px;
-            letter-spacing: 0.5px;
-            margin-top: 3rem;
-            border-top: 2px solid #FF2D8D;
-        }
-
-        /* ══════════════════════════════
-           RESPONSIVE
-        ══════════════════════════════ */
-        @media (max-width: 768px) {
-            .top-navbar-title { display: none; }
-
-            #menu { flex-wrap: wrap; height: auto; padding: 8px 1rem; }
-
-            #menu .collapse.navbar-collapse {
-                background: #081547;
-                border-radius: 0 0 10px 10px;
-                padding: 8px 0; width: 100%;
-            }
-
-        /* Expanded menu */
-        #menu.expanded {
-            transition: height 0.3s ease;
-            padding-bottom: 220px;
-        }
-    </style>
-    <title>MBA ADMIN</title>
+    body.bit-no-scroll { overflow: hidden; }
+  </style>
+  <title>MBA ADMIN</title>
 </head>
 <body>
-    <form id="form2" runat="server" enctype="multipart/form-data">
+  <form id="form2" runat="server" enctype="multipart/form-data">
 
-        <!-- ── TOP NAVBAR ── -->
-        <nav class="top-navbar">
-            <div class="top-navbar-logo">
-                <a href="../../Default.aspx">
-                    <img src="logo/logo.png" alt="Logo">
-                </a>
-            </div>
-            <!-- Title Section -->
-            <div class="d-none d-sm-flex align-items-center justify-content-center" style="flex: 1;">
-                <h3 style="font-size: 1.5rem; font-weight: bold; color: #002366; margin: 0;">Texas Learning System</h3>
-            </div>
-            <!-- Logout Button Section -->
-            <div class="d-flex align-items-center" style="flex: 1; justify-content: flex-end;">
-                <asp:LinkButton ID="Linklogin" runat="server" class="btn btn-primary btn-lg active" role="button" aria-pressed="true" OnClick="LinkOut_Click" CausesValidation="False">Logout</asp:LinkButton>
+    <div class="bit-sidebar-overlay" id="bitOverlay" onclick="bitCloseSidebar()"></div>
 
-            </div>
-        </nav>
+    <div id="menu-bar" style="left: 10px;">
+      <button type="button" onclick="toggleSidebar()" class="btn">
+        <i class="fa fa-arrow-right" aria-hidden="true" style="color: black;" id="icon"></i>
+      </button>
+    </div>
 
-        <!-- ── MENU NAVBAR ── -->
-        <div id="menu" class="navbar navbar-expand-md navbar-dark">
-            <button class="navbar-toggler" type="button"
-                data-toggle="collapse" data-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+    <div class="bit-shell">
 
-            <!-- Navbar Menu Items -->
-            <div class="collapse navbar-collapse bg-black" id="navbarSupportedContent">
-                <asp:Menu ID="Menu1" runat="server" Orientation="horizontal" CssClass="navbar-nav mr-auto" StaticMenuStyle-CssClass="nav-item"
-                    StaticSelectedStyle-CssClass="nav-item" DynamicMenuStyle-CssClass="nav-item dropdown-menu" RenderingMode="List" role="menu" itemscope="itemscope"
-                    Font-Bold="True" Font-Names="Corbel Light" Font-Size="Medium" ForeColor="White" StaticEnableDefaultPopOutImage="false">
-
-                    <DynamicMenuStyle CssClass="nav-item dropdown-menu" VerticalPadding="0px"></DynamicMenuStyle>
-                    <DynamicSelectedStyle BackColor="#666666" />
-                    <Items>
-                        <asp:MenuItem Text="Dashboard" Value="Dashboard" NavigateUrl="~/Mba_Admin/dash.aspx"></asp:MenuItem>
-                        <asp:MenuItem Text="1st Semester" Value="1st Semester">
-                            <asp:MenuItem Text="Business Accounting & Finance" Value="Business Accounting & Finance" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=ACC"></asp:MenuItem>
-                            <asp:MenuItem Text="Business Economics" Value="Business Economics" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=ECO"></asp:MenuItem>
-                            <asp:MenuItem Text="Human Resource Management" Value="Human Resource Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=HRM"></asp:MenuItem>
-                            <asp:MenuItem Text="Managerial Communications" Value="Managerial Communications" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=MC"></asp:MenuItem>
-                            <asp:MenuItem Text="Business Environment Analysis" Value="Business Environment Analysis" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=BEA"></asp:MenuItem>
-                        </asp:MenuItem>
-
-                        <asp:MenuItem Text="2nd Semester" Value="2nd Semester">
-                            <asp:MenuItem Text="Research Methodology" Value="Research Methodology" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=RM"></asp:MenuItem>
-                            <asp:MenuItem Text="Operation Management" Value="Operation Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=OM"></asp:MenuItem>
-                            <asp:MenuItem Text="Marketing Management" Value="Marketing Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=MM"></asp:MenuItem>
-                            <asp:MenuItem Text="Organizational Behavior" Value="Organizational Behavior" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=OB"></asp:MenuItem>
-                        </asp:MenuItem>
-
-                        <asp:MenuItem Text="3rd Semester" Value="3rd Semester">
-                            <asp:MenuItem Text="Strategic Management" Value="Strategic Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=SM"></asp:MenuItem>
-                            <asp:MenuItem Text="Financial Management" Value="Financial Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=FM"></asp:MenuItem>
-                            <asp:MenuItem Text="Entrepreneurship Management" Value="Entrepreneurship Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=EM"></asp:MenuItem>
-                            <asp:MenuItem Text="Sales & Promotions Management" Value="Sales & Promotions Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=SPM"></asp:MenuItem>
-                            <asp:MenuItem Text="International Business" Value="International Business" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=IB"></asp:MenuItem>
-                            <asp:MenuItem Text="Human Resource Development & Leadership" Value="Human Resource Development & Leadership" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=HRD"></asp:MenuItem>
-                        </asp:MenuItem>
-
-                        <asp:MenuItem Text="4th Semester" Value="4th Semester">
-                            <asp:MenuItem Text="Banking & Insurance" Value="Banking & Insurance" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=BI"></asp:MenuItem>
-                            <asp:MenuItem Text="Customer Relationship Management" Value="Customer Relationship Management" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=CRM"></asp:MenuItem>
-                            <asp:MenuItem Text="Conflict Management & Negotiation Skills" Value="Conflict Management & Negotiation Skills" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=CMN"></asp:MenuItem>
-                            <asp:MenuItem Text="Management of Data" Value="Management of Data" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=MOD"></asp:MenuItem>
-                            <asp:MenuItem Text="Business Ethics & Governance" Value="Business Ethics & Governance" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=BEG"></asp:MenuItem>
-                            <asp:MenuItem Text="Graduate Research Project Paper" Value="Graduate Research Project Paper" NavigateUrl="~/Mba_Admin/course_content.aspx?subject=GRP"></asp:MenuItem>
-                        </asp:MenuItem>
-
-
-                    </Items>
-
-                    <LevelMenuItemStyles>
-                        <asp:MenuItemStyle CssClass="dropdown-item" HorizontalPadding="15px" Height="50px" VerticalPadding="15px" />
-                    </LevelMenuItemStyles>
-                    <LevelSelectedStyles>
-                        <asp:MenuItemStyle CssClass="nav-item active" Font-Underline="False" />
-                    </LevelSelectedStyles>
-                    <StaticHoverStyle Font-Underline="true" ForeColor="#f21f82" BackColor="#002366" Font-Bold="True" Font-Size="Large" />
-
-                    <StaticMenuStyle CssClass="nav-item"></StaticMenuStyle>
-
-                    <StaticSelectedStyle Font-Bold="true" />
-                    <DynamicHoverStyle BackColor="#F21F82" />
-                    <DynamicMenuItemStyle CssClass="dropdown-item" BackColor="#002366" BorderStyle="None" />
-                </asp:Menu>
-            </div>
+      <!-- ── SIDEBAR ── -->
+      <aside class="bit-sidebar" id="bitSidebar">
+        <div class="bit-brand">
+          <a href="../../Default.aspx"><img src="logo/logo.png" alt="Logo" /></a>
+          <div class="bit-brand-text">
+            <strong>MBA Admin</strong>
+            <span>Texas Learning System</span>
+          </div>
         </div>
 
-        <!-- ── CONTENT ── -->
-        <div class="d-flex justify-content-center align-items-center">
-            <div id="content" style="margin-top: 116px; width: 100%;">
-                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
-                </asp:ContentPlaceHolder>
+        
+
+        <div class="bit-sidebar-scroll">
+          <a href="~/Mba_Admin/dash.aspx" runat="server" class="bit-nav-link"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+
+          <div class="bit-eyebrow">Semesters</div>
+
+          <%-- Semesters + subjects now come from dbo.Subject, so new subjects appear here automatically --%>
+          <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="MBA" AdminFolder="Mba_Admin" />
+
+          <% if (IsDepartmentAdmin) { %>
+          <div class="bit-eyebrow">Quick Actions</div>
+            <asp:LinkButton ID="lnkApproveStudents" runat="server" CommandArgument="ApproveStudents" OnClick="NavLink_Click" CssClass="nav-link"> <i class="ti ti-user-check"></i> Approve Students</asp:LinkButton>
+            <asp:LinkButton ID="lnkManageSubjects" runat="server" CommandArgument="SubjectManage" OnClick="NavLink_Click" CssClass="nav-link"> <i class="ti ti-book-2"></i> Manage Subjects</asp:LinkButton>
+                                <a href='<%= ResolveUrl("~/NoticeManage.aspx") %>' class='<%= GetNavClass("NoticeManage") %>'><i class="ti ti-history"></i>Notice Manage</a>
+                    <a href='<%= ResolveUrl("~/administrator/AppointUser.aspx") %>' class='<%= GetNavClass("AppointUser") %>'><i class="ti ti-history"></i>Appoint User</a>
+
+         <%-- <asp:LinkButton ID="lnkAppointUser" runat="server" CssClass="bit-nav-link"
+     CommandArgument="AppointUser" OnClick="NavLink_Click">
+     <i class="ti ti-user-cog"></i> Appoint User
+ </asp:LinkButton>--%>
+     <%--     <a href="~/Mba_Admin/RegisterStudent.aspx" runat="server" class="bit-nav-link"><i class="ti ti-users-plus"></i> Register Student</a>--%>
+
+          <%--<asp:LinkButton ID="lnkStaffManage" runat="server" CssClass="bit-nav-link"
+              CommandArgument="StaffManage" OnClick="NavLink_Click">
+              <i class="ti ti-user-cog"></i> Manage Staff
+          </asp:LinkButton>--%>
+
+           <%--  <asp:LinkButton ID="lnkNoticeManage" runat="server" CssClass="bit-nav-link"
+        CommandArgument="NoticeManage" OnClick="NavLink_Click">
+        <i class="ti ti-user-cog"></i> Manage Notice
+    </asp:LinkButton>--%>
+<%--          <a href="~/Mba_Admin/Reports.aspx" runat="server" class="bit-nav-link"><i class="ti ti-chart-bar"></i> Reports</a>--%>
+
+      <%--    <asp:LinkButton ID="lnkDeptSettings" runat="server" CssClass="bit-nav-link"
+              CommandArgument="DeptSettings" OnClick="NavLink_Click">
+              <i class="ti ti-settings"></i> Department Settings
+          </asp:LinkButton>--%>
+          <% } %>
+        </div>
+
+        <div class="bit-sidebar-foot">
+          <div class="bit-sidebar-user">
+            <div class="bit-sidebar-avatar"><i class="ti ti-user"></i></div>
+            <div>
+              <div class="bit-sidebar-user-name"><%= Session["Username"] %></div>
+              <div class="bit-sidebar-user-role"><%= IsDepartmentAdmin ? "Department Admin" : "Staff" %></div>
             </div>
+          </div>
+          <asp:LinkButton ID="LinkButton1" runat="server" OnClick="LinkOut_Click" CausesValidation="False" CssClass="bit-logout-btn">
+            <i class="ti ti-logout"></i> Logout
+          </asp:LinkButton>
         </div>
-        <div class="container-fluid mt-5" style="text-align: center; height: 100px; color: white; background-color: #002366">
-            Copyright @ texas lerning portal- 2021/22 
+      </aside>
+
+      <!-- ── CONTENT ── -->
+      <div class="bit-content">
+        <div class="bit-mobile-topbar">
+          <button type="button" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+          <strong style="color:var(--primary); font-size:14px;">MBA Admin</strong>
+          <span style="width:36px;"></span>
         </div>
 
-        <script>
-document.addEventListener('DOMContentLoaded', function () {
-    var navbarToggler = document.querySelector('.navbar-toggler');
-    var navbar = document.getElementById('menu');
-    var collapse = document.querySelector('#navbarSupportedContent');
+        <asp:Panel ID="pnlStaticContent" runat="server">
+          <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+          </asp:ContentPlaceHolder>
+        </asp:Panel>
 
-    navbarToggler.addEventListener('click', function () {
-        if (collapse.classList.contains('show')) {
-            navbar.classList.remove('expanded');
-        } else {
-            navbar.classList.add('expanded');
-        }
-    });
-});
-</script>
-    </form>
+        <asp:Panel ID="pnlDynamicContent" runat="server" Visible="false">
+          <asp:PlaceHolder ID="phDynamic" runat="server" />
+        </asp:Panel>
+
+        <div class="bit-footer">
+          <i class="ti ti-copyright" style="font-size: 12px; vertical-align: -1px;"></i>
+          Texas Learning Portal &nbsp;&middot;&nbsp; 2021/22
+        </div>
+      </div>
+
+    </div>
+
+    <%-- Sidebar + Notice form script: one shared file for all department masters --%>
+    <script src="<%= ResolveUrl("~/Scripts/admin-sidebar.js") %>"></script>
+  </form>
 </body>
 </html>

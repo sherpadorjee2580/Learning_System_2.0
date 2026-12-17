@@ -1,4 +1,4 @@
-<%@ Page Title="" Language="C#" MasterPageFile="~/Mcs_Admin/upload.Master" AutoEventWireup="true" CodeBehind="course_content.aspx.cs" Inherits="Learning_System.Mcs_Admin.course_content" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Mcs_Admin/upload.Master" AutoEventWireup="true" CodeBehind="course_content.aspx.cs" Inherits="Learning_System.Mcs_Admin.course_content" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 
@@ -306,11 +306,11 @@
         <div class="c-hero">
             <h3><i class="ti ti-vocabulary"></i> Course Content Management: <%= PageTitleText %></h3>
             <div class="c-hero-actions">
-                <a href="syllabus.aspx?subject=<%= Request.QueryString["subject"] %>"
+                <a href="syllabus.aspx?id=<%= subjectId %>"
                    class="c-hero-btn c-hero-btn-syllabus">
                     <i class="ti ti-file-text"></i> Upload Syllabus
                 </a>
-                <a href="bulk_upload.aspx?subject=<%= Request.QueryString["subject"] %>"
+                <a href="bulk_upload.aspx?id=<%= subjectId %>"
                    class="c-hero-btn c-hero-btn-bulk">
                     <i class="ti ti-files"></i> Upload Bulk
                 </a>

@@ -20,10 +20,12 @@ namespace Learning_System.Bcs_Admin
         private static readonly Dictionary<string, string> Sections = new Dictionary<string, string>
         {
             //{ "StaffManage",  "~/StaffManage.ascx" },
-            //{ "DeptSettings", "~/DepartmentManageControl.ascx" },
+            //{ "DeptSettings", "~/DepartmentManageControl.ascx" }, // confirm this is the real path/name
             //{ "NoticeManage", "~/NoticeManageControl.ascx" },
             //{ "AppointUser", "~/administrator/AppointUserControl.ascx" },
             { "ApproveStudents", "~/ApproveStudents.ascx" },
+            { "SubjectManage",   "~/SubjectManage.ascx" },   // add / rename / hide subjects
+
         };
 
         protected void Page_Init(object sender, EventArgs e)
@@ -54,18 +56,23 @@ namespace Learning_System.Bcs_Admin
 
             if (IsDepartmentAdmin)
             {
-                // Set CSS class for active dynamic navigation links
+                //lnkStaffManage.CssClass = GetNavClass("StaffManage");
+                //lnkAppointUser.CssClass = GetNavClass("AppointUser");
+                ////lnkDeptSettings.CssClass = GetNavClass("DeptSettings");
+                //lnkNoticeManage.CssClass = GetNavClass("NoticeManage");
                 lnkApproveStudents.CssClass = GetNavClass("ApproveStudents");
+                lnkManageSubjects.CssClass = GetNavClass("SubjectManage");
             }
 
             if (!IsPostBack)
             {
+                ClearSection();
                 pnlStaticContent.Visible = true;
                 pnlDynamicContent.Visible = false;
             }
             else if (HasActiveSection)
             {
-                // Section was restored in Page_Init — adjust panel visibility here.
+                // Section was restored in Page_Init — just fix panel visibility here.
                 pnlStaticContent.Visible = false;
                 pnlDynamicContent.Visible = true;
             }

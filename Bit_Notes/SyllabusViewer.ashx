@@ -1,12 +1,11 @@
 ﻿<%@ WebHandler Language="C#" Class="Learning_System.Bit_Notes.SyllabusViewer" %>
 
 using System;
-using System.Configuration;
-using System.Data.SqlClient;
 using System.Web;
 
 namespace Learning_System.Bit_Notes
 {
+    // Shows a subject's syllabus PDF in the browser. URL: SyllabusViewer.ashx?id=42
     public class SyllabusViewer : IHttpHandler
     {
         public bool IsReusable
@@ -16,46 +15,25 @@ namespace Learning_System.Bit_Notes
 
         public void ProcessRequest(HttpContext context)
         {
-            string code = context.Request.QueryString["code"];
-
-            if (string.IsNullOrEmpty(code) || !SubjectMap.Subjects.ContainsKey(code))
+            SubjectMap.SubjectInfo subject;
+            if (!SubjectMap.TryGet(context.Request.QueryString["id"], "BIT", out subject))
             {
                 context.Response.StatusCode = 404;
                 return;
             }
 
-            string constr = ConfigurationManager.ConnectionStrings["conn"].ConnectionString;
-
-            using (SqlConnection con = new SqlConnection(constr))
+            StoredFile file = SubjectData.GetSyllabusFile(subject.Id);
+            if (file == null)
             {
-                string sql = "SELECT FileName, ContentType, FileData FROM Syllabus WHERE SubjectName = @Code";
-                using (SqlCommand cmd = new SqlCommand(sql, con))
-                {
-                    cmd.Parameters.AddWithValue("@Code", code);
-                    con.Open();
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        if (dr.Read() && dr["FileData"] != DBNull.Value)
-                        {
-                            byte[] bytes = (byte[])dr["FileData"];
-                            string contentType = dr["ContentType"].ToString();
-                            string fileName = dr["FileName"].ToString();
-
-                            context.Response.Clear();
-                            context.Response.ContentType = string.IsNullOrEmpty(contentType) ? "application/pdf" : contentType;
-                            context.Response.AddHeader("Content-Disposition", "inline; filename=\"" + fileName + "\"");
-                            context.Response.BinaryWrite(bytes);
-                            context.Response.Flush();
-                        }
-                        else
-                        {
-                            context.Response.StatusCode = 404;
-                            context.Response.Write("No syllabus uploaded yet for this subject.");
-                        }
-                    }
-                }
+                context.Response.StatusCode = 404;
+                context.Response.Write("No syllabus uploaded yet for this subject.");
+                return;
             }
+
+            if (string.IsNullOrWhiteSpace(file.ContentType))
+                file.ContentType = "application/pdf";
+
+            SubjectData.SendFile(context.Response, file, true);
         }
     }
 }

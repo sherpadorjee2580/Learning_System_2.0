@@ -24,22 +24,41 @@ namespace Learning_System.Mba_Admin
         protected global::System.Web.UI.HtmlControls.HtmlForm form2;
 
         /// <summary>
-        /// Linklogin control.
+        /// lnkApproveStudents control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton Linklogin;
+        protected global::System.Web.UI.WebControls.LinkButton lnkApproveStudents;
 
         /// <summary>
-        /// Menu1 control.
+        /// subjectSidebar control.
+        /// </summary>
+        protected global::Learning_System.Common.SubjectSidebar subjectSidebar;
+
+        /// <summary>
+        /// lnkManageSubjects control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton lnkManageSubjects;
+
+        /// <summary>
+        /// LinkButton1 control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Menu Menu1;
+        protected global::System.Web.UI.WebControls.LinkButton LinkButton1;
+
+        /// <summary>
+        /// pnlStaticContent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlStaticContent;
 
         /// <summary>
         /// ContentPlaceHolder1 control.
@@ -49,5 +68,23 @@ namespace Learning_System.Mba_Admin
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.ContentPlaceHolder ContentPlaceHolder1;
+
+        /// <summary>
+        /// pnlDynamicContent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlDynamicContent;
+
+        /// <summary>
+        /// phDynamic control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phDynamic;
     }
 }

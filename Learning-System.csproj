@@ -158,6 +158,7 @@
     <Content Include="Bhm_Notes\logo\logo.png" />
     <Content Include="Bit_Admin\bulk_upload.aspx" />
     <Content Include="Bit_Admin\course_content.aspx" />
+    <Content Include="common\SubjectSidebar.ascx" />
     <Content Include="DepartmentAdminManageControl.ascx" />
     <Content Include="DepartmentAdminManage.aspx" />
     <Content Include="DepartmentAdmin\dash.aspx" />
@@ -177,6 +178,7 @@
     <Content Include="Pending.aspx" />
     <Content Include="RegisterStudents.aspx" />
     <Content Include="Rejected.aspx" />
+    <Content Include="Scripts\admin-sidebar.js" />
     <Content Include="slide\computer.png" />
     <Content Include="slide\defaultprofileimg.png" />
     <Content Include="slide\logo2.0.png" />
@@ -271,6 +273,7 @@
     <Content Include="Mcs_Notes\SyllabusViewer.ashx" />
     <Content Include="MainAdmin\MainAdmin.Master" />
     <Content Include="common\Handler1.ashx" />
+    <Content Include="jsconfig.json" />
     <None Include="packages.config" />
     <None Include="Scripts\jquery-3.7.1.intellisense.js" />
     <None Include="Scripts\jquery-3.7.1-vsdoc.js" />
@@ -692,6 +695,13 @@
     </Compile>
     <Compile Include="common\BaseAdminMaster.cs">
       <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="common\SubjectSidebar.ascx.cs">
+      <DependentUpon>SubjectSidebar.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="common\SubjectSidebar.ascx.designer.cs">
+      <DependentUpon>SubjectSidebar.ascx</DependentUpon>
     </Compile>
     <Compile Include="DepartmentAdminDashBase.cs">
       <SubType>ASPXCodeBehind</SubType>

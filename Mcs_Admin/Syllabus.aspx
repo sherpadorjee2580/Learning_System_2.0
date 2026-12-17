@@ -1,4 +1,4 @@
-<%@ Page Title="" Language="C#" MasterPageFile="~/Mcs_Admin/upload.Master" AutoEventWireup="true" CodeBehind="Syllabus.aspx.cs" Inherits="Learning_System.Mcs_Admin.Syllabus" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Mcs_Admin/upload.Master" AutoEventWireup="true" CodeBehind="Syllabus.aspx.cs" Inherits="Learning_System.Mcs_Admin.Syllabus" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 
@@ -127,7 +127,7 @@
         <!-- Hero -->
         <div class="c-hero">
             <div class="c-hero-text">
-                <a href="course_content.aspx?subject=<%= Request.QueryString["subject"] %>" class="c-back-link">
+                <a href="course_content.aspx?id=<%= subjectId %>" class="c-back-link">
                     <i class="ti ti-arrow-left"></i> Back to Course Content
                 </a>
                 <h3><i class="ti ti-file-text"></i> Syllabus Upload: <%= PageTitleText %></h3>

@@ -1,4 +1,5 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Bcs_Notes.note" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="note.master.cs" Inherits="Learning_System.Bcs_Notes.note" %>
+<%@ Register Src="~/common/SubjectSidebar.ascx" TagPrefix="uc" TagName="SubjectSidebar" %>
 
 <!DOCTYPE html>
 <html>
@@ -383,137 +384,8 @@
             <!-- ══ SIDEBAR ══ -->
             <div id="sidebar">
                 <ul>
-                    <!-- First Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'first')">
-                            <span class="sem-badge">1</span>
-                            <span class="submenu-toggle"><span class="sem-name">First Sem</span> <i class="fas fa-caret-down first"></i></span>
-                        </a>
-                        <div id="first-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_ENG">English</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CN">Computer Network</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_POP">Principle of Programming</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_DMP">Discrete Mathematics and Probability</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CS">Computer Systems</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Second Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'second')">
-                            <span class="sem-badge">2</span>
-                            <span class="submenu-toggle"><span class="sem-name">Second Sem</span> <i class="fas fa-caret-down second"></i></span>
-                        </a>
-                        <div id="second-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CE">Computer Ethics</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_DCN">Data Communication & Networking</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_OOP">Object Oriented Programming</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_OS">Operating Systems</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CO">Computer Organization</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Third Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'third')">
-                            <span class="sem-badge">3</span>
-                            <span class="submenu-toggle"><span class="sem-name">Third Sem</span> <i class="fas fa-caret-down third"></i></span>
-                        </a>
-                        <div id="third-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_SEF">Software Engineering Fundamentals</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_HCI">Human Computer Interaction</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_AS">Applied Statistics</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_MWSA">Microsoft Windows Server Administration</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CSLPA">Cyber Security Legal Issues & Policy Analysis</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CCNA">Cisco Certified Network Associate</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Fourth Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fourth')">
-                            <span class="sem-badge">4</span>
-                            <span class="submenu-toggle"><span class="sem-name">Fourth Sem</span> <i class="fas fa-caret-down fourth"></i></span>
-                        </a>
-                        <div id="fourth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_WD">Web Designing</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_TP">Technopreneurship</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_WC">Wireless Communications</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_EH">Ethical Hacking</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_DBMS">Database Management System</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Fifth Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'fifth')">
-                            <span class="sem-badge">5</span>
-                            <span class="submenu-toggle"><span class="sem-name">Fifth Sem</span> <i class="fas fa-caret-down fifth"></i></span>
-                        </a>
-                        <div id="fifth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_AI">Artificial Intelligence</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CRYPTO">Cryptography</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_LA">Linux Administration</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_LSHR">LSHR</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_DF">Digital Forensics</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Sixth Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'sixth')">
-                            <span class="sem-badge">6</span>
-                            <span class="submenu-toggle"><span class="sem-name">Sixth Sem</span> <i class="fas fa-caret-down sixth"></i></span>
-                        </a>
-                        <div id="sixth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_DSA">Data Structure and Algorithm</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_ART">Advance Routing Technology (WAN)</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_IM">Industrial Management</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_ISM">Information Security Management</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_SPM">Software Project Management</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Seventh Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'seventh')">
-                            <span class="sem-badge">7</span>
-                            <span class="submenu-toggle"><span class="sem-name">Seventh Sem</span> <i class="fas fa-caret-down seventh"></i></span>
-                        </a>
-                        <div id="seventh-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_SSA">System Software and Administration</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_ASTT">Advance Switching Tech & Troubleshoot</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_PW">Project Work</a></li>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_CC">Cloud Computing</a></li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <!-- Eighth Sem -->
-                    <li>
-                        <a href="#" onclick="toggleSubmenu(event, 'eighth')">
-                            <span class="sem-badge">8</span>
-                            <span class="submenu-toggle"><span class="sem-name">Eighth Sem</span> <i class="fas fa-caret-down eighth"></i></span>
-                        </a>
-                        <div id="eighth-submenu" class="submenu">
-                            <ul>
-                                <li><a href="/Bcs_Notes/course_content.aspx?code=BCS_IT">Industrial Training</a></li>
-                            </ul>
-                        </div>
-                    </li>
+                    <%-- Semesters and subjects come from dbo.Subject (links: course_content.aspx?id=SubjectId) --%>
+                    <uc:SubjectSidebar ID="subjectSidebar" runat="server" DepartmentCode="BCS" NotesFolder="Bcs_Notes" />
                 </ul>
             </div>
 

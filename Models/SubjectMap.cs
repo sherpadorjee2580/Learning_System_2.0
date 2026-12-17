@@ -1,213 +1,437 @@
 using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
 
 namespace Learning_System
 {
+    // Subjects come from dbo.Subject. Pages find a subject by its SubjectId
+    // (URL: course_content.aspx?id=42). No short codes, no per-subject tables.
     public static class SubjectMap
     {
         public class SubjectInfo
         {
-            public string Table { get; set; }
-            public string Title { get; set; }
-            public string DepartmentCode { get; set; }
-            public int Semester { get; set; } // NEW — derived from Table, e.g. "bit_3_DSA" -> 3
+            public int Id { get; set; }                 // SubjectId
+            public string SubjectCode { get; set; }     // e.g. BIT6013 (may be empty)
+            public string Title { get; set; }           // full subject name
+            public string DepartmentCode { get; set; }  // e.g. BIT
+            public int Semester { get; set; }
+            public int? Credits { get; set; }
         }
 
-        public static readonly Dictionary<string, SubjectInfo> Subjects =
-    new Dictionary<string, SubjectInfo>(StringComparer.OrdinalIgnoreCase)
-            {
-                { "BE", new SubjectInfo { Table = "bit_1_BE", Title = "Business English", DepartmentCode = "BIT" } },
-                { "ICP", new SubjectInfo { Table = "bit_1_ICP", Title = "Introduction to C++ Programming", DepartmentCode = "BIT" } },
-                { "BCA", new SubjectInfo { Table = "bit_1_BCA", Title = "Basic Computer Architecture", DepartmentCode = "BIT" } },
-                { "Math", new SubjectInfo { Table = "bit_1_Math", Title = "Computer Related Mathematics and Statics", DepartmentCode = "BIT" } },
-                { "PIT", new SubjectInfo { Table = "bit_1_PIT", Title = "Principle of Information Technology", DepartmentCode = "BIT" } },
+        private static readonly object _lock = new object();
+        private static Dictionary<string, SubjectInfo> _cache;
+        private static DateTime _loadedAtUtc = DateTime.MinValue;
+        private static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(5);
 
-                //2nd semester subjects
-                { "HCI", new SubjectInfo { Table = "bit_2_HCI", Title = "Human Computer Interaction", DepartmentCode = "BIT" } },
-                { "DM", new SubjectInfo { Table = "bit_2_DM", Title = "Discrete Mathematics", DepartmentCode = "BIT" } },
-                { "DCN", new SubjectInfo { Table = "bit_2_DCN", Title = "Data Communication and Networks", DepartmentCode = "BIT" } },
-                { "OOP", new SubjectInfo { Table = "bit_2_OOP", Title = "Object Oriented Programming", DepartmentCode = "BIT" } },
-                { "OS", new SubjectInfo { Table = "bit_2_OS", Title = "Operating System", DepartmentCode = "BIT" } },
-
-                //3rd semester subjects
-                { "DELD", new SubjectInfo { Table = "bit_3_DELD", Title = "Digital Electronics and Logic Design ", DepartmentCode = "BIT" } },
-                { "DSA", new SubjectInfo { Table = "bit_3_DSA", Title = "Data Structure & Algorithm ", DepartmentCode = "BIT" } },
-                { "IM", new SubjectInfo { Table = "bit_3_IM", Title = "Industrial Management", DepartmentCode = "BIT" } },
-                { "WT", new SubjectInfo { Table = "bit_3_WT", Title = "Web Technology", DepartmentCode = "BIT" } },
-                { "LA", new SubjectInfo { Table = "bit_3_LA", Title = "Linux Administration", DepartmentCode = "BIT" } },
-                { "DMS", new SubjectInfo { Table = "bit_3_DMS", Title = "Database Management System", DepartmentCode = "BIT" } },
-
-                //4th semester subjects
-
-                { "VP", new SubjectInfo { Table = "bit_4_VP", Title = "Visual Programming", DepartmentCode = "BIT" } },
-                { "SAD", new SubjectInfo { Table = "bit_4_SAD", Title = "System Analysis & Design", DepartmentCode = "BIT" } },
-                { "BIT_OB", new SubjectInfo { Table = "bit_4_OB", Title = "Organizational Behavior", DepartmentCode = "BIT" } }, // Fixed Key
-                { "ISS", new SubjectInfo { Table = "bit_4_ISS", Title = "Information System Security", DepartmentCode = "BIT" } },
-                { "CMS", new SubjectInfo { Table = "bit_4_CMS", Title = "CMS based E Commerce", DepartmentCode = "BIT" } },
-                { "AI", new SubjectInfo { Table = "bit_4_AI", Title = "Artificial Intelligence", DepartmentCode = "BIT" } },
-
-                // 5th Semester
-{ "BIT_LHR", new SubjectInfo { Table = "bit_5_LHR", Title = "Leadership and Human Relations", DepartmentCode = "BIT" } },
-{ "BIT_SE", new SubjectInfo { Table = "bit_5_SE", Title = "Software Engineering", DepartmentCode = "BIT" } },
-{ "BIT_CRPT", new SubjectInfo { Table = "bit_5_CRPT", Title = "Cryptography", DepartmentCode = "BIT" } },
-{ "BIT_MMS", new SubjectInfo { Table = "bit_5_MMS", Title = "Multimedia System", DepartmentCode = "BIT" } },
-{ "BIT_CSLPA", new SubjectInfo { Table = "bit_5_CSLPA", Title = "Cyber Security Law & Policy", DepartmentCode = "BIT" } },
-
-
-// 6th Semester
-{ "BIT_VEP", new SubjectInfo { Table = "bit_6_VEP", Title = "Value & Ethics in Profession", DepartmentCode = "BIT" } },
-{ "BIT_MADF", new SubjectInfo { Table = "bit_6_MADF", Title = "Mobile App Development With Flutter", DepartmentCode = "BIT" } },
-{ "BIT_RM", new SubjectInfo { Table = "bit_6_RM", Title = "Research Methodology", DepartmentCode = "BIT" } },   // renamed from "RM"
-{ "BIT_SPM", new SubjectInfo { Table = "bit_6_SPM", Title = "Software Project Management", DepartmentCode = "BIT" } }, // renamed from "SPM"
-
-//7th Semester
-{ "BIT_SSA", new SubjectInfo { Table = "bit_7_SSA", Title = "System Software and Administration", DepartmentCode = "BIT" } },
-{ "BIT_MIS", new SubjectInfo { Table = "bit_7_MIS", Title = "Management Information System", DepartmentCode = "BIT" } },
-{ "BIT_CC", new SubjectInfo { Table = "bit_7_CC", Title = "Cloud Computing", DepartmentCode = "BIT" } },
-
-                                                    //BCS
-
-                // BCS - 1st Semester
-                { "BCS_ENG", new SubjectInfo { Table = "bcs_1_ENG", Title = "English", DepartmentCode = "BCS" } },
-                { "BCS_CN", new SubjectInfo { Table = "bcs_1_CN", Title = "Computer Network", DepartmentCode = "BCS" } },
-                { "BCS_POP", new SubjectInfo { Table = "bcs_1_POP", Title = "Principle of Programming", DepartmentCode = "BCS" } },
-                { "BCS_DMP", new SubjectInfo { Table = "bcs_1_DMP", Title = "Discrete Mathematics and Probability", DepartmentCode = "BCS" } },
-                { "BCS_CS", new SubjectInfo { Table = "bcs_1_CS", Title = "Computer Systems", DepartmentCode = "BCS" } },
-
-                // BCS - 2nd Semester
-                { "BCS_CE", new SubjectInfo { Table = "bcs_2_CE", Title = "Computer Ethics", DepartmentCode = "BCS" } },
-                { "BCS_DCN", new SubjectInfo { Table = "bcs_2_DCN", Title = "Data Communication & Networking", DepartmentCode = "BCS" } },
-                { "BCS_OOP", new SubjectInfo { Table = "bcs_2_OOP", Title = "Object Oriented Programming", DepartmentCode = "BCS" } },
-                { "BCS_OS", new SubjectInfo { Table = "bcs_2_OS", Title = "Operating Systems", DepartmentCode = "BCS" } },
-                { "BCS_CO", new SubjectInfo { Table = "bcs_2_CO", Title = "Computer Organization", DepartmentCode = "BCS" } },
-
-                // BCS - 3rd Semester
-                { "BCS_SEF", new SubjectInfo { Table = "bcs_3_SEF", Title = "Software Engineering Fundamentals", DepartmentCode = "BCS" } },
-                { "BCS_HCI", new SubjectInfo { Table = "bcs_3_HCI", Title = "Human Computer Interaction", DepartmentCode = "BCS" } },
-                { "BCS_AS", new SubjectInfo { Table = "bcs_3_AS", Title = "Applied Statistics", DepartmentCode = "BCS" } },
-                { "BCS_MWSA", new SubjectInfo { Table = "bcs_3_MWSA", Title = "Microsoft Windows Server Administration", DepartmentCode = "BCS" } },
-                { "BCS_CSLPA", new SubjectInfo { Table = "bcs_3_CSLPA", Title = "Cyber Security Legal Issues & Policy Analysis", DepartmentCode = "BCS" } },
-                { "BCS_CCNA", new SubjectInfo { Table = "bcs_3_CCNA", Title = "Cisco Certified Network Associate", DepartmentCode = "BCS" } },
-
-                // BBA - 1st Semester
-                { "BBA_ENG_I", new SubjectInfo { Table = "bba_1_ENG_I", Title = "English I", DepartmentCode = "BBA" } },
-                { "BBA_EPP", new SubjectInfo { Table = "bba_1_EPP", Title = "English for Professional Purposes", DepartmentCode = "BBA" } },
-                { "BBA_POM", new SubjectInfo { Table = "bba_1_POM", Title = "Principles of Management", DepartmentCode = "BBA" } },
-                { "BBA_IA", new SubjectInfo { Table = "bba_1_IA", Title = "Introduction to Accounting", DepartmentCode = "BBA" } },
-                { "BBA_FCPP", new SubjectInfo { Table = "bba_1_FCPP", Title = "Fundamental Computer Principles & Programming", DepartmentCode = "BBA" } },
-
-                // BBA - 2nd Semester
-                { "BBA_HRM", new SubjectInfo { Table = "bba_2_HRM", Title = "Human Resource Management", DepartmentCode = "BBA" } },
-                { "BBA_POF", new SubjectInfo { Table = "bba_2_POF", Title = "Principles of Marketing", DepartmentCode = "BBA" } },
-                { "BBA_IFA", new SubjectInfo { Table = "bba_2_IFA", Title = "Internet Fundamentals & Applications", DepartmentCode = "BBA" } },
-                { "BBA_E", new SubjectInfo { Table = "bba_2_E", Title = "Entrepreneurship", DepartmentCode = "BBA" } },
-                { "BBA_ENG_II", new SubjectInfo { Table = "bba_2_ENG_II", Title = "English II", DepartmentCode = "BBA" } },
-
-                // BBA - 3rd Semester
-                { "BBA_S", new SubjectInfo { Table = "bba_3_S", Title = "Sociology", DepartmentCode = "BBA" } },
-                { "BBA_BO", new SubjectInfo { Table = "bba_3_BO", Title = "Business Organization", DepartmentCode = "BBA" } },
-                { "BBA_BL", new SubjectInfo { Table = "bba_3_BL", Title = "Business Law", DepartmentCode = "BBA" } },
-                { "BBA_HRLS", new SubjectInfo { Table = "bba_3_HRLS", Title = "Human Relations and Leadership Skills", DepartmentCode = "BBA" } },
-                { "BBA_M", new SubjectInfo { Table = "bba_3_M", Title = "Microeconomics", DepartmentCode = "BBA" } },
-                { "BBA_PM", new SubjectInfo { Table = "bba_3_PM", Title = "Project Management", DepartmentCode = "BBA" } },
-
-                // BHM - 1st Semester
-                { "BHM_FM", new SubjectInfo { Table = "bhm_1_FM", Title = "Fundamentals of Management", DepartmentCode = "BHM" } },
-                { "BHM_FBM", new SubjectInfo { Table = "bhm_1_FBM", Title = "Food and Beverage Management", DepartmentCode = "BHM" } },
-                { "BHM_FOK", new SubjectInfo { Table = "bhm_1_FOK", Title = "Fundamentals of Kitchen", DepartmentCode = "BHM" } },
-                { "BHM_ENG_1", new SubjectInfo { Table = "bhm_1_ENG_1", Title = "English I", DepartmentCode = "BHM" } },
-                { "BHM_IHTM", new SubjectInfo { Table = "bhm_1_IHTM", Title = "Introduction to Hospitality & Tourism Management", DepartmentCode = "BHM" } },
-                { "BHM_FOM", new SubjectInfo { Table = "bhm_1_FOM", Title = "Front Office Management", DepartmentCode = "BHM" } },
-
-                // BHM - 2nd Semester
-                { "BHM_HKM", new SubjectInfo { Table = "bhm_2_HKM", Title = "Housekeeping Management", DepartmentCode = "BHM" } },
-                { "BHM_HA", new SubjectInfo { Table = "bhm_2_HA", Title = "Hospitality Accounting", DepartmentCode = "BHM" } },
-                { "BHM_HF", new SubjectInfo { Table = "bhm_2_HF", Title = "Hotel French", DepartmentCode = "BHM" } },
-                { "BHM_ENG_2", new SubjectInfo { Table = "bhm_2_ENG_2", Title = "English II", DepartmentCode = "BHM" } },
-                { "BHM_HHRM", new SubjectInfo { Table = "bhm_2_HHRM", Title = "Hospitality Human Resource Management", DepartmentCode = "BHM" } },
-                { "BHM_FPO", new SubjectInfo { Table = "bhm_2_FPO", Title = "Food Production Operation", DepartmentCode = "BHM" } },
-
-                // BHM - 3rd Semester
-                { "BHM_HTD", new SubjectInfo { Table = "bhm_3_HTD", Title = "Hospitality Training & Development", DepartmentCode = "BHM" } },
-                { "BHM_TT", new SubjectInfo { Table = "bhm_3_TT", Title = "Travel and Tour", DepartmentCode = "BHM" } },
-                { "BHM_HSM", new SubjectInfo { Table = "bhm_3_HSM", Title = "Hospitality Service Management", DepartmentCode = "BHM" } },
-                { "BHM_HM", new SubjectInfo { Table = "bhm_3_HM", Title = "Hospitality Marketing", DepartmentCode = "BHM" } },
-                { "BHM_HRM", new SubjectInfo { Table = "bhm_3_HRM", Title = "Hospitality Revenue Management", DepartmentCode = "BHM" } },
-                { "BHM_CSIH", new SubjectInfo { Table = "bhm_3_CSIH", Title = "Customer Service in Hospitality Industry", DepartmentCode = "BHM" } },
-
-                //MBA 1st Semester
-                { "ACC", new SubjectInfo { Table = "mba_1_ACC", Title = "Business Accounting & Finance", DepartmentCode = "MBA" } },
-                { "ECO", new SubjectInfo { Table = "mba_1_ECO", Title = "Business Economics", DepartmentCode = "MBA" } },
-                { "HRM", new SubjectInfo { Table = "mba_1_HRM", Title = "Human Resource Management", DepartmentCode = "MBA" } },
-                { "MC", new SubjectInfo { Table = "mba_1_MC", Title = "Managerial Communications", DepartmentCode = "MBA" } },
-                { "BEA", new SubjectInfo { Table = "mba_1_BEA", Title = "Business Environment Analysis", DepartmentCode = "MBA" } },
-
-                // 2nd Semester
-                { "RM", new SubjectInfo { Table = "mba_2_RM", Title = "Research Methodology", DepartmentCode = "MBA" } },
-                { "OM", new SubjectInfo { Table = "mba_2_OM", Title = "Operation Management", DepartmentCode = "MBA" } },
-                { "MM", new SubjectInfo { Table = "mba_2_MM", Title = "Marketing Management", DepartmentCode = "MBA" } },
-                { "OB", new SubjectInfo { Table = "mba_2_OB", Title = "Organizational Behavior", DepartmentCode = "MBA" } },
-
-                // 3rd Semester
-                { "SM", new SubjectInfo { Table = "mba_3_SM", Title = "Strategic Management", DepartmentCode = "MBA" } },
-                { "FM", new SubjectInfo { Table = "mba_3_FM", Title = "Financial Management", DepartmentCode = "MBA" } },
-                { "EM", new SubjectInfo { Table = "mba_3_EM", Title = "Entrepreneurship Management", DepartmentCode = "MBA" } },
-                { "SPM", new SubjectInfo { Table = "mba_3_SPM", Title = "Sales & Promotions Management", DepartmentCode = "MBA" } },
-                { "IB", new SubjectInfo { Table = "mba_3_IB", Title = "International Business", DepartmentCode = "MBA" } },
-                { "HRD", new SubjectInfo { Table = "mba_3_HRD", Title = "Human Resource Development & Leadership", DepartmentCode = "MBA" } },
-
-                // 4th Semester
-                { "BI", new SubjectInfo { Table = "mba_4_BI", Title = "Banking & Insurance", DepartmentCode = "MBA" } },
-                { "CRM", new SubjectInfo { Table = "mba_4_CRM", Title = "Customer Relationship Management", DepartmentCode = "MBA" } },
-                { "CMN", new SubjectInfo { Table = "mba_4_CMN", Title = "Conflict Management & Negotiation Skills", DepartmentCode = "MBA" } },
-                { "MOD", new SubjectInfo { Table = "mba_4_MOD", Title = "Management of Data", DepartmentCode = "MBA" } },
-                { "BEG", new SubjectInfo { Table = "mba_4_BEG", Title = "Business Ethics & Governance", DepartmentCode = "MBA" } },
-                { "GRP", new SubjectInfo { Table = "mba_4_GRP", Title = "Graduate Research Project Paper", DepartmentCode = "MBA" } },
-
-                //MCS 1st semester
-                { "MCS_OOP", new SubjectInfo { Table = "mcs_1_OOP", Title = "Object Oriented Programming", DepartmentCode = "MCS" } },
-                { "MCS_AC", new SubjectInfo { Table = "mcs_1_AC", Title = "Algorithms And Complexity", DepartmentCode = "MCS" } },
-                { "MCS_HPN", new SubjectInfo { Table = "mcs_1_HPN", Title = "High Performance Network", DepartmentCode = "MCS" } },
-                { "MCS_IPWD", new SubjectInfo { Table = "mcs_1_IPWD", Title = "Internet Programming and Web Design", DepartmentCode = "MCS" } },
-
-                // 2nd semester
-                { "MCS_TS", new SubjectInfo { Table = "mcs_2_TS", Title = "Telecommunication Systems", DepartmentCode = "MCS" } },
-                { "MCS_IS", new SubjectInfo { Table = "mcs_2_IS", Title = "Information Security", DepartmentCode = "MCS" } },
-                { "MCS_AJ", new SubjectInfo { Table = "mcs_2_AJ", Title = "Advanced Java", DepartmentCode = "MCS" } },
-                { "MCS_AI", new SubjectInfo { Table = "mcs_2_AI", Title = "Artificial Intelligence", DepartmentCode = "MCS" } },
-
-                // 3rd semester
-                { "MCS_ADB", new SubjectInfo { Table = "mcs_3_ADB", Title = "Advanced Database", DepartmentCode = "MCS" } },
-                { "MCS_RM", new SubjectInfo { Table = "mcs_3_RM", Title = "Research Methodology", DepartmentCode = "MCS" } },
-                { "MCS_CC", new SubjectInfo { Table = "mcs_3_CC", Title = "Cloud Computing", DepartmentCode = "MCS" } },
-                { "MCS_AAIES", new SubjectInfo { Table = "mcs_3_AAIES", Title = "Advanced AI With Expert System", DepartmentCode = "MCS" } },
-
-                // 4th semester
-                { "MCS_PP", new SubjectInfo { Table = "mcs_4_PP", Title = "Project Paper", DepartmentCode = "MCS" } },
-                { "MCS_SEIIT", new SubjectInfo { Table = "mcs_4_SEIIT", Title = "Seminar in Emerging Issues in IT", DepartmentCode = "MCS" } },
-            };
-
-        // NEW — derives Semester for every entry from its Table name (e.g. "bit_3_DSA" -> 3)
-        // Runs once when Subjects is first accessed.
-        static SubjectMap()
+        // Active subjects, keyed by SubjectId as text ("42").
+        public static Dictionary<string, SubjectInfo> Subjects
         {
-            foreach (var kvp in Subjects)
+            get
             {
-                var info = kvp.Value;
-                var parts = info.Table.Split('_');
-                if (parts.Length >= 2 && int.TryParse(parts[1], out int sem))
+                var current = _cache;
+                if (current != null && DateTime.UtcNow - _loadedAtUtc < CacheLifetime)
+                    return current;
+
+                lock (_lock)
                 {
-                    info.Semester = sem;
-                }
-                else
-                {
-                    // Table didn't follow the "<dept>_<sem>_<code>" pattern — flag it loudly
-                    // instead of silently defaulting, so a bad entry can't slip students into
-                    // content they shouldn't see (or lock them out of content they should).
-                    throw new InvalidOperationException(
-                        $"SubjectMap: could not parse semester from Table \"{info.Table}\" for key \"{kvp.Key}\".");
+                    if (_cache == null || DateTime.UtcNow - _loadedAtUtc >= CacheLifetime)
+                    {
+                        _cache = LoadFromDatabase();
+                        _loadedAtUtc = DateTime.UtcNow;
+                    }
+                    return _cache;
                 }
             }
+        }
+
+        // Call after adding / renaming / hiding a subject.
+        public static void Reload()
+        {
+            lock (_lock)
+            {
+                _cache = null;
+                _loadedAtUtc = DateTime.MinValue;
+            }
+        }
+
+        // Finds an active subject from the ?id= value.
+        public static bool TryGet(string idText, out SubjectInfo info)
+        {
+            info = null;
+            int id;
+            if (!int.TryParse(idText, out id) || id <= 0) return false;
+            return Subjects.TryGetValue(id.ToString(), out info);
+        }
+
+        // Same, but only if the subject belongs to this department
+        // (so the BIT pages cannot open a BCS subject).
+        public static bool TryGet(string idText, string departmentCode, out SubjectInfo info)
+        {
+            return TryGet(idText, out info)
+                   && string.Equals(info.DepartmentCode, departmentCode, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Active subjects of one department, ordered by semester then name.
+        public static List<SubjectInfo> GetByDepartment(string departmentCode)
+        {
+            return Subjects.Values
+                .Where(s => string.Equals(s.DepartmentCode, departmentCode, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(s => s.Semester)
+                .ThenBy(s => s.Title)
+                .ToList();
+        }
+
+        private static Dictionary<string, SubjectInfo> LoadFromDatabase()
+        {
+            var result = new Dictionary<string, SubjectInfo>(StringComparer.OrdinalIgnoreCase);
+
+            const string sql = @"
+                SELECT SubjectId, SubjectCode, SubjectName, DepartmentCode, Semester, Credits
+                FROM dbo.Subject
+                WHERE IsActive = 1";
+
+            try
+            {
+                using (var con = new SqlConnection(SubjectData.ConnectionString))
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    con.Open();
+                    using (var rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            var info = new SubjectInfo
+                            {
+                                Id = Convert.ToInt32(rdr["SubjectId"]),
+                                SubjectCode = rdr["SubjectCode"] == DBNull.Value ? "" : rdr["SubjectCode"].ToString(),
+                                Title = rdr["SubjectName"].ToString(),
+                                DepartmentCode = rdr["DepartmentCode"].ToString(),
+                                Semester = Convert.ToInt32(rdr["Semester"]),
+                                Credits = rdr["Credits"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["Credits"])
+                            };
+                            result[info.Id.ToString()] = info;
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                throw new InvalidOperationException(
+                    "SubjectMap: could not read dbo.Subject. Run Database/05_Clean_Design.sql first. " + ex.Message, ex);
+            }
+
+            return result;
+        }
+    }
+
+    // A file read from the database (note or syllabus).
+    public class StoredFile
+    {
+        public string FileName { get; set; }
+        public string ContentType { get; set; }
+        public byte[] Data { get; set; }
+    }
+
+    // Syllabus details of one subject (now stored in dbo.Subject).
+    public class SyllabusDetails
+    {
+        public string SubjectCode { get; set; }
+        public int? Credits { get; set; }
+        public int? TotalHours { get; set; }
+        public string FileName { get; set; }
+        public bool HasFile { get; set; }
+    }
+
+    // All database work for notes and syllabus. Every query is parameterised
+    // and always filtered by SubjectId, so one subject can never touch another's files.
+    public static class SubjectData
+    {
+        public static string ConnectionString
+        {
+            get { return ConfigurationManager.ConnectionStrings["conn"].ConnectionString; }
+        }
+
+        // ───────── Notes (dbo.SubjectNote) ─────────
+
+        // Column names match the old grids: id, Topic, Name, ContentType, FileCategory, FileType.
+        public static DataTable GetNotes(int subjectId)
+        {
+            const string sql = @"
+                SELECT NoteId AS id, Topic, FileName AS Name, ContentType, FileCategory, FileType, UploadedAt
+                FROM dbo.SubjectNote
+                WHERE SubjectId = @SubjectId
+                ORDER BY UploadedAt DESC, NoteId DESC";
+
+            var dt = new DataTable();
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                using (var da = new SqlDataAdapter(cmd))
+                    da.Fill(dt);
+            }
+            return dt;
+        }
+
+        public static void AddNote(int subjectId, string topic, string fileName, string contentType,
+                                   byte[] data, string fileCategory, string fileType, string uploadedBy)
+        {
+            const string sql = @"
+                INSERT INTO dbo.SubjectNote
+                       (SubjectId, Topic, FileName, ContentType, FileData, FileCategory, FileType, UploadedAt, UploadedBy)
+                VALUES (@SubjectId, @Topic, @FileName, @ContentType, @FileData, @FileCategory, @FileType, SYSDATETIME(), @UploadedBy)";
+
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                cmd.Parameters.Add("@Topic", SqlDbType.NVarChar, 500).Value = DbText(topic, 500);
+                cmd.Parameters.Add("@FileName", SqlDbType.NVarChar, 260).Value = Cut(fileName, 260) ?? "file";
+                cmd.Parameters.Add("@ContentType", SqlDbType.NVarChar, 150).Value = DbText(contentType, 150);
+                cmd.Parameters.Add("@FileData", SqlDbType.VarBinary, -1).Value = (object)data ?? DBNull.Value;
+                cmd.Parameters.Add("@FileCategory", SqlDbType.NVarChar, 100).Value = DbText(fileCategory, 100);
+                cmd.Parameters.Add("@FileType", SqlDbType.NVarChar, 100).Value = DbText(fileType, 100);
+                cmd.Parameters.Add("@UploadedBy", SqlDbType.NVarChar, 100).Value = DbText(uploadedBy, 100);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        // topic = null keeps the current topic.
+        public static void UpdateNote(int subjectId, int noteId, string topic, string fileName, string contentType)
+        {
+            const string sql = @"
+                UPDATE dbo.SubjectNote
+                SET    Topic       = CASE WHEN @KeepTopic = 1 THEN Topic ELSE @Topic END,
+                       FileName    = @FileName,
+                       ContentType = @ContentType
+                WHERE  NoteId = @NoteId AND SubjectId = @SubjectId";
+
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@KeepTopic", SqlDbType.Bit).Value = topic == null;
+                cmd.Parameters.Add("@Topic", SqlDbType.NVarChar, 500).Value = DbText(topic, 500);
+                cmd.Parameters.Add("@FileName", SqlDbType.NVarChar, 260).Value =
+                    string.IsNullOrWhiteSpace(fileName) ? "file" : Cut(fileName.Trim(), 260);
+                cmd.Parameters.Add("@ContentType", SqlDbType.NVarChar, 150).Value = DbText(contentType, 150);
+                cmd.Parameters.Add("@NoteId", SqlDbType.Int).Value = noteId;
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static void DeleteNote(int subjectId, int noteId)
+        {
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(
+                "DELETE FROM dbo.SubjectNote WHERE NoteId = @NoteId AND SubjectId = @SubjectId", con))
+            {
+                cmd.Parameters.Add("@NoteId", SqlDbType.Int).Value = noteId;
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static StoredFile GetNoteFile(int subjectId, int noteId)
+        {
+            return ReadFile(
+                "SELECT FileName, ContentType, FileData FROM dbo.SubjectNote WHERE NoteId = @Id AND SubjectId = @SubjectId",
+                noteId, subjectId);
+        }
+
+        // ───────── Syllabus (columns of dbo.Subject) ─────────
+
+        public static SyllabusDetails GetSyllabus(int subjectId)
+        {
+            const string sql = @"
+                SELECT SubjectCode, Credits, TotalHours, SyllabusFileName,
+                       CAST(CASE WHEN SyllabusFile IS NULL THEN 0 ELSE 1 END AS BIT) AS HasFile
+                FROM dbo.Subject
+                WHERE SubjectId = @SubjectId";
+
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                con.Open();
+                using (var rdr = cmd.ExecuteReader())
+                {
+                    if (!rdr.Read()) return null;
+                    return new SyllabusDetails
+                    {
+                        SubjectCode = rdr["SubjectCode"] == DBNull.Value ? "" : rdr["SubjectCode"].ToString(),
+                        Credits = rdr["Credits"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["Credits"]),
+                        TotalHours = rdr["TotalHours"] == DBNull.Value ? (int?)null : Convert.ToInt32(rdr["TotalHours"]),
+                        FileName = rdr["SyllabusFileName"] == DBNull.Value ? "" : rdr["SyllabusFileName"].ToString(),
+                        HasFile = Convert.ToBoolean(rdr["HasFile"])
+                    };
+                }
+            }
+        }
+
+        // One row for the admin Syllabus grid (columns: Id, SubjectCode, CreditScore, TotalHours, FileName).
+        public static DataTable GetSyllabusGrid(int subjectId)
+        {
+            const string sql = @"
+                SELECT SubjectId AS Id, SubjectCode, Credits AS CreditScore, TotalHours, SyllabusFileName AS FileName
+                FROM dbo.Subject
+                WHERE SubjectId = @SubjectId
+                  AND (SubjectCode IS NOT NULL OR Credits IS NOT NULL OR SyllabusFile IS NOT NULL)";
+
+            var dt = new DataTable();
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                using (var da = new SqlDataAdapter(cmd))
+                    da.Fill(dt);
+            }
+            return dt;
+        }
+
+        // Saves code + credits (hours = credits x 16) and, if given, a new syllabus file.
+        // Returns null when saved, otherwise a message for the user.
+        public static string SaveSyllabus(int subjectId, string subjectCode, int credits, StoredFile file)
+        {
+            const string sql = @"
+                SET NOCOUNT ON;
+                IF EXISTS (SELECT 1 FROM dbo.Subject s
+                           JOIN dbo.Subject me ON me.SubjectId = @SubjectId
+                           WHERE s.DepartmentCode = me.DepartmentCode
+                             AND s.SubjectCode    = @SubjectCode
+                             AND s.SubjectId     <> @SubjectId)
+                BEGIN
+                    SELECT 1;   -- code already used in this department
+                    RETURN;
+                END
+
+                UPDATE dbo.Subject
+                SET    SubjectCode = @SubjectCode,
+                       Credits     = @Credits,
+                       TotalHours  = @Credits * 16
+                WHERE  SubjectId = @SubjectId;
+
+                IF @HasFile = 1
+                    UPDATE dbo.Subject
+                    SET    SyllabusFileName    = @FileName,
+                           SyllabusContentType = @ContentType,
+                           SyllabusFile        = @FileData,
+                           SyllabusUploadedAt  = SYSDATETIME()
+                    WHERE  SubjectId = @SubjectId;
+
+                SELECT 0;";
+
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                cmd.Parameters.Add("@SubjectCode", SqlDbType.NVarChar, 20).Value = subjectCode;
+                cmd.Parameters.Add("@Credits", SqlDbType.Int).Value = credits;
+                cmd.Parameters.Add("@HasFile", SqlDbType.Bit).Value = file != null;
+                cmd.Parameters.Add("@FileName", SqlDbType.NVarChar, 255).Value =
+                    file == null ? (object)DBNull.Value : (Cut(file.FileName, 255) ?? "syllabus.pdf");
+                cmd.Parameters.Add("@ContentType", SqlDbType.NVarChar, 255).Value =
+                    file == null ? (object)DBNull.Value : DbText(file.ContentType, 255);
+                cmd.Parameters.Add("@FileData", SqlDbType.VarBinary, -1).Value =
+                    file == null ? (object)DBNull.Value : file.Data;
+                con.Open();
+
+                int result = Convert.ToInt32(cmd.ExecuteScalar());
+                return result == 1 ? "This subject code is already used by another subject in this department." : null;
+            }
+        }
+
+        // Removes only the file; code and credits stay.
+        public static void ClearSyllabusFile(int subjectId)
+        {
+            const string sql = @"
+                UPDATE dbo.Subject
+                SET    SyllabusFileName = NULL, SyllabusContentType = NULL,
+                       SyllabusFile = NULL, SyllabusUploadedAt = NULL
+                WHERE  SubjectId = @Id";
+
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = subjectId;
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static StoredFile GetSyllabusFile(int subjectId)
+        {
+            return ReadFile(
+                "SELECT SyllabusFileName AS FileName, SyllabusContentType AS ContentType, SyllabusFile AS FileData " +
+                "FROM dbo.Subject WHERE SubjectId = @SubjectId",
+                0, subjectId);
+        }
+
+        // ───────── Sending a file to the browser ─────────
+
+        // inline = true opens in the browser (PDF viewer), false downloads.
+        public static void SendFile(HttpResponse response, StoredFile file, bool inline)
+        {
+            string name = SafeFileName(file.FileName);
+
+            response.Clear();
+            response.ContentType = string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType;
+            response.AddHeader("Content-Disposition",
+                (inline ? "inline" : "attachment") + "; filename=\"" + name + "\"; filename*=UTF-8''" + Uri.EscapeDataString(name));
+            response.AddHeader("X-Content-Type-Options", "nosniff");
+            response.BinaryWrite(file.Data);
+            response.Flush();
+            HttpContext.Current.ApplicationInstance.CompleteRequest();
+        }
+
+        // ───────── Helpers ─────────
+
+        // @Id = note id (not used for the syllabus), @SubjectId = subject id.
+        private static StoredFile ReadFile(string sql, int id, int subjectId)
+        {
+            using (var con = new SqlConnection(ConnectionString))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = subjectId;
+                con.Open();
+                using (var rdr = cmd.ExecuteReader())
+                {
+                    if (!rdr.Read() || rdr["FileData"] == DBNull.Value) return null;
+                    return new StoredFile
+                    {
+                        FileName = rdr["FileName"] == DBNull.Value ? "file" : rdr["FileName"].ToString(),
+                        ContentType = rdr["ContentType"] == DBNull.Value ? "" : rdr["ContentType"].ToString(),
+                        Data = (byte[])rdr["FileData"]
+                    };
+                }
+            }
+        }
+
+        private static string SafeFileName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "file";
+            var chars = name.Where(c => c >= 32 && c != '"' && c != '\\' && c != '/' && c != ';').ToArray();
+            string clean = new string(chars).Trim();
+            return clean.Length == 0 ? "file" : clean;
+        }
+
+        private static string Cut(string value, int max)
+        {
+            if (value == null) return null;
+            return value.Length <= max ? value : value.Substring(0, max);
+        }
+
+        private static object DbText(string value, int max)
+        {
+            return value == null ? (object)DBNull.Value : Cut(value, max);
         }
     }
 }

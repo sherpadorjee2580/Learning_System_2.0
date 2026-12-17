@@ -33,6 +33,16 @@ namespace Learning_System.Bit_Admin
         protected global::System.Web.UI.WebControls.LinkButton lnkApproveStudents;
 
         /// <summary>
+        /// subjectSidebar control.
+        /// </summary>
+        protected global::Learning_System.Common.SubjectSidebar subjectSidebar;
+
+        /// <summary>
+        /// lnkManageSubjects control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton lnkManageSubjects;
+
+        /// <summary>
         /// LinkButton1 control.
         /// </summary>
         /// <remarks>
